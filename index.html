@@ -2844,526 +2844,1298 @@
 
         // ---------------- USER AUTHENTICATION & LOGIN FLOWS ----------------
         function openAuthModal() {
-            const modal = document.getElementById('auth-modal');
-            if (modal) modal.style.display = 'flex';
+            try {
+                const modal = document.getElementById('auth-modal');
+                if (modal) modal.style.display = 'flex';
+            } catch (e) {
+                console.error("Error opening auth modal:", e);
+            }
         }
         function closeAuthModal() {
-            const modal = document.getElementById('auth-modal');
-            if (modal) modal.style.display = 'none';
+            try {
+                const modal = document.getElementById('auth-modal');
+                if (modal) modal.style.display = 'none';
+            } catch (e) {
+                console.error("Error closing auth modal:", e);
+            }
         }
         function switchAuthTab(tab) {
-            const expanded = document.getElementById('auth-expanded-forms');
-            if (expanded) expanded.style.display = 'block';
+            try {
+                const expanded = document.getElementById('auth-expanded-forms');
+                if (expanded) expanded.style.display = 'block';
 
-            const signinBtn = document.getElementById('auth-tab-signin-btn');
-            const registerBtn = document.getElementById('auth-tab-register-btn');
-            const forgotBtn = document.getElementById('auth-tab-forgot-btn');
+                const signinBtn = document.getElementById('auth-tab-signin-btn');
+                const registerBtn = document.getElementById('auth-tab-register-btn');
+                const forgotBtn = document.getElementById('auth-tab-forgot-btn');
 
-            if (signinBtn) signinBtn.classList.toggle('active', tab === 'signin');
-            if (registerBtn) registerBtn.classList.toggle('active', tab === 'register');
-            if (forgotBtn) forgotBtn.classList.toggle('active', tab === 'forgot');
+                if (signinBtn) signinBtn.classList.toggle('active', tab === 'signin');
+                if (registerBtn) registerBtn.classList.toggle('active', tab === 'register');
+                if (forgotBtn) forgotBtn.classList.toggle('active', tab === 'forgot');
 
-            const viewSignin = document.getElementById('auth-view-signin');
-            const viewRegister = document.getElementById('auth-view-register');
-            const viewForgot = document.getElementById('auth-view-forgot');
+                const viewSignin = document.getElementById('auth-view-signin');
+                const viewRegister = document.getElementById('auth-view-register');
+                const viewForgot = document.getElementById('auth-view-forgot');
 
-            if (viewSignin) viewSignin.style.display = (tab === 'signin') ? 'block' : 'none';
-            if (viewRegister) viewRegister.style.display = (tab === 'register') ? 'block' : 'none';
-            if (viewForgot) viewForgot.style.display = (tab === 'forgot') ? 'block' : 'none';
+                if (viewSignin) viewSignin.style.display = (tab === 'signin') ? 'block' : 'none';
+                if (viewRegister) viewRegister.style.display = (tab === 'register') ? 'block' : 'none';
+                if (viewForgot) viewForgot.style.display = (tab === 'forgot') ? 'block' : 'none';
 
-            // Ensure modal is visible
-            openAuthModal();
+                openAuthModal();
+            } catch (e) {
+                console.error("Error switching auth tab:", e);
+            }
         }
 
         function quickLogin(roleType) {
-            if (roleType === 'admin') {
-                document.getElementById('auth-email-input').value = 'admin@broma.com';
-                document.getElementById('auth-role-select').value = 'admin';
-            } else if (roleType === 'coach') {
-                document.getElementById('auth-email-input').value = 'surya.sensei@broma.com';
-                document.getElementById('auth-role-select').value = 'coach';
-            } else if (roleType === 'parent') {
-                document.getElementById('auth-email-input').value = 'ramesh.kumar@gmail.com';
-                document.getElementById('auth-role-select').value = 'student';
-            } else if (roleType === 'student') {
-                document.getElementById('auth-email-input').value = 'arun.kumar@gmail.com';
-                document.getElementById('auth-role-select').value = 'student';
+            try {
+                const emailInput = document.getElementById('auth-email-input');
+                const roleSelect = document.getElementById('auth-role-select');
+                if (roleType === 'admin') {
+                    if (emailInput) emailInput.value = 'admin@broma.com';
+                    if (roleSelect) roleSelect.value = 'admin';
+                } else if (roleType === 'coach') {
+                    if (emailInput) emailInput.value = 'surya.sensei@broma.com';
+                    if (roleSelect) roleSelect.value = 'coach';
+                } else if (roleType === 'parent') {
+                    if (emailInput) emailInput.value = 'ramesh.kumar@gmail.com';
+                    if (roleSelect) roleSelect.value = 'student';
+                } else if (roleType === 'student') {
+                    if (emailInput) emailInput.value = 'arun.kumar@gmail.com';
+                    if (roleSelect) roleSelect.value = 'student';
+                }
+                performAuthSignIn();
+            } catch (e) {
+                console.error("Error during quickLogin:", e);
             }
-            performAuthSignIn();
         }
 
         function performAuthSignIn() {
-            const role = document.getElementById('auth-role-select').value;
-            const email = document.getElementById('auth-email-input').value.trim();
+            try {
+                const roleSelect = document.getElementById('auth-role-select');
+                const emailInput = document.getElementById('auth-email-input');
+                const role = roleSelect ? roleSelect.value : 'admin';
+                const email = emailInput ? emailInput.value.trim() : '';
 
-            closeAuthModal();
+                closeAuthModal();
 
-            if (role === 'admin') {
-                setRole('admin', document.querySelectorAll('.role-btn')[0]);
-                triggerToast('✓ Authenticated as Administrator (Grandmaster Shihan Brucelee Raj)');
-            } else if (role === 'coach') {
-                setRole('coach', document.querySelectorAll('.role-btn')[1]);
-                triggerToast('✓ Authenticated as Sensei / Coach (Renshi V. Surya)');
-            } else {
-                setRole('student', document.querySelectorAll('.role-btn')[2]);
-                if (email.includes('diya')) {
-                    switchActiveStudentChild('ST-2026-002');
+                if (role === 'admin') {
+                    setRole('admin');
+                    triggerToast('✓ Authenticated as Administrator (Grandmaster Shihan Brucelee Raj)');
+                } else if (role === 'coach') {
+                    setRole('coach');
+                    triggerToast('✓ Authenticated as Sensei / Coach (Renshi V. Surya)');
                 } else {
-                    switchActiveStudentChild('ST-2026-001');
+                    setRole('student');
+                    if (email.toLowerCase().includes('diya')) {
+                        switchActiveStudentChild('ST-2026-002');
+                    } else {
+                        switchActiveStudentChild('ST-2026-001');
+                    }
+                    triggerToast(`✓ Authenticated Student / Family Portal (${email || 'Student'})`);
                 }
-                triggerToast(`✓ Authenticated Student / Family Portal (${email})`);
+            } catch (e) {
+                console.error("Error performing sign in:", e);
             }
         }
 
         function performAuthRegister() {
-            const name = document.getElementById('reg-fullname').value.trim();
-            const email = document.getElementById('reg-email').value.trim();
-            const phone = document.getElementById('reg-phone').value.trim();
+            try {
+                const nameInput = document.getElementById('reg-fullname');
+                const emailInput = document.getElementById('reg-email');
+                const phoneInput = document.getElementById('reg-phone');
+                const name = nameInput ? nameInput.value.trim() : '';
+                const email = emailInput ? emailInput.value.trim() : '';
+                const phone = phoneInput ? phoneInput.value.trim() : '';
 
-            if (!name || !email) {
-                alert('Please enter Name and Email Address');
-                return;
+                if (!name || !email) {
+                    alert('Please enter Name and Email Address');
+                    return;
+                }
+
+                const newId = 'ST-2026-0' + (DB.students.length + 1).toString().padStart(2, '0');
+                DB.students.push({
+                    id: newId,
+                    name: name,
+                    username: name.toLowerCase().replace(/\s+/g, '.'),
+                    email: email,
+                    dob: '2010-01-01',
+                    age: 16,
+                    gender: 'Other',
+                    bloodGroup: 'O+',
+                    phone: phone || '+91 98765 00000',
+                    address: 'Academy Central Dojang Zone',
+                    emergencyContact: phone || '+91 98765 00000',
+                    joiningDate: '25 August 2026',
+                    belt: 'White Belt 10th Kyu',
+                    beltLevel: 1,
+                    beltColor: '#94A3B8',
+                    beltHistory: 'White (Aug)',
+                    batch: 'Batch 1 (Morning 6-8 AM)',
+                    batchId: 'BATCH-001',
+                    coach: 'Renshi V. Surya',
+                    trainingPrograms: 'Regular Karate-Do',
+                    trainingDays: 'Monday to Saturday',
+                    fatherName: 'Guardian',
+                    motherName: 'Guardian',
+                    parentEmail: email,
+                    parentPhone: phone,
+                    occupation: 'Parent',
+                    status: 'ACTIVE',
+                    admission: true,
+                    uniform: true,
+                    monthsPaid: ['Aug'],
+                    medicalNotes: 'New enrollee. Cleared.',
+                    requests: []
+                });
+
+                closeAuthModal();
+                DB.activeStudentId = newId;
+                setRole('student');
+                triggerToast(`✓ New Profile Registered & Logged in: ${name} (${newId})`);
+            } catch (e) {
+                console.error("Error in registration:", e);
             }
-
-            const newId = 'ST-2026-0' + (DB.students.length + 1).toString().padStart(2, '0');
-            DB.students.push({
-                id: newId,
-                name: name,
-                username: name.toLowerCase().replace(/\s+/g, '.'),
-                email: email,
-                dob: '2010-01-01',
-                age: 16,
-                gender: 'Other',
-                bloodGroup: 'O+',
-                phone: phone || '+91 98765 00000',
-                address: 'Academy Central Dojang Zone',
-                emergencyContact: phone || '+91 98765 00000',
-                joiningDate: '25 August 2026',
-                belt: 'White Belt 10th Kyu',
-                beltLevel: 1,
-                beltColor: '#94A3B8',
-                beltHistory: 'White (Aug)',
-                batch: 'Batch 1 (Morning 6-8 AM)',
-                batchId: 'BATCH-001',
-                coach: 'Renshi V. Surya',
-                trainingPrograms: 'Regular Karate-Do',
-                trainingDays: 'Monday to Saturday',
-                fatherName: 'Guardian',
-                motherName: 'Guardian',
-                parentEmail: email,
-                parentPhone: phone,
-                occupation: 'Parent',
-                status: 'ACTIVE',
-                admission: true,
-                uniform: true,
-                monthsPaid: ['Aug'],
-                medicalNotes: 'New enrollee. Cleared.',
-                requests: []
-            });
-
-            closeAuthModal();
-            DB.activeStudentId = newId;
-            setRole('student', document.querySelectorAll('.role-btn')[2]);
-            triggerToast(`✓ New Profile Registered & Logged in: ${name} (${newId})`);
         }
 
         function performAuthReset() {
-            const email = document.getElementById('forgot-id-input').value.trim();
-            if (!email) {
-                alert('Please enter your email address');
-                return;
+            try {
+                const emailInput = document.getElementById('forgot-id-input');
+                const email = emailInput ? emailInput.value.trim() : '';
+                if (!email) {
+                    alert('Please enter your email address');
+                    return;
+                }
+                closeAuthModal();
+                triggerToast(`✓ Temporary Reset PIN sent to ${email}. Default access active.`);
+            } catch (e) {
+                console.error("Error in reset:", e);
             }
-            closeAuthModal();
-            triggerToast(`✓ Temporary Reset PIN sent to ${email}. Default access active.`);
+        }
+
+        // ---------------- ROLE SWITCHING & MAIN NAVIGATION ----------------
+        function setRole(role, btnElement) {
+            try {
+                DB.activeRole = role;
+
+                // Update role buttons active state
+                const roleButtons = document.querySelectorAll('.role-btn');
+                roleButtons.forEach(btn => {
+                    const onclickAttr = btn.getAttribute('onclick') || '';
+                    if (onclickAttr.includes(`'${role}'`) || (btnElement && btn === btnElement)) {
+                        btn.classList.add('active');
+                    } else {
+                        btn.classList.remove('active');
+                    }
+                });
+
+                // Toggle menu visibility
+                const menuAdmin = document.getElementById('menu-admin');
+                const menuCoach = document.getElementById('menu-coach');
+                const menuStudent = document.getElementById('menu-student');
+
+                if (menuAdmin) menuAdmin.style.display = (role === 'admin') ? 'block' : 'none';
+                if (menuCoach) menuCoach.style.display = (role === 'coach') ? 'block' : 'none';
+                if (menuStudent) menuStudent.style.display = (role === 'student') ? 'block' : 'none';
+
+                // Update Header User Details
+                const topUserName = document.getElementById('top-user-name');
+                const topUserRole = document.getElementById('top-user-role');
+                const userAvatar = document.getElementById('user-avatar-letter');
+                const portalBadge = document.getElementById('portal-badge-text');
+                const sidebarTitle = document.getElementById('sidebar-header-title');
+                const sidebarUser = document.getElementById('sidebar-user-name');
+
+                if (role === 'admin') {
+                    DB.currentUser = { id: 'ADMIN-001', name: 'Grandmaster Shihan Brucelee Raj', role: 'admin', email: 'admin@broma.com' };
+                    if (topUserName) topUserName.innerText = 'Grandmaster Shihan Brucelee Raj';
+                    if (topUserRole) topUserRole.innerText = 'Director & Chief Technical Master (Admin)';
+                    if (userAvatar) userAvatar.innerText = 'B';
+                    if (portalBadge) portalBadge.innerText = 'ADMIN CONTROL DESK';
+                    if (sidebarTitle) sidebarTitle.innerText = 'BROMA ADMIN';
+                    if (sidebarUser) sidebarUser.innerText = 'Shihan Brucelee Raj';
+                    showTab('admin-dashboard');
+                } else if (role === 'coach') {
+                    DB.currentUser = { id: 'COACH-001', name: 'Renshi V. Surya', role: 'coach', email: 'surya.sensei@broma.com' };
+                    if (topUserName) topUserName.innerText = 'Renshi V. Surya (5th Dan)';
+                    if (topUserRole) topUserRole.innerText = 'Senior Sparring Instructor & Coach';
+                    if (userAvatar) userAvatar.innerText = 'S';
+                    if (portalBadge) portalBadge.innerText = 'COACH / SENSEI PORTAL';
+                    if (sidebarTitle) sidebarTitle.innerText = 'BROMA SENSEI';
+                    if (sidebarUser) sidebarUser.innerText = 'Renshi V. Surya';
+                    showTab('coach-dashboard');
+                } else {
+                    const currentStudent = DB.students.find(s => s.id === DB.activeStudentId) || DB.students[0];
+                    DB.currentUser = { id: currentStudent.id, name: currentStudent.name, role: 'student', email: currentStudent.email };
+                    if (topUserName) topUserName.innerText = currentStudent.name;
+                    if (topUserRole) topUserRole.innerText = `Student (${currentStudent.belt})`;
+                    if (userAvatar) userAvatar.innerText = currentStudent.name.charAt(0).toUpperCase();
+                    if (portalBadge) portalBadge.innerText = 'STUDENT & PARENT PORTAL';
+                    if (sidebarTitle) sidebarTitle.innerText = 'STUDENT PORTAL';
+                    if (sidebarUser) sidebarUser.innerText = currentStudent.name;
+                    showTab('student-dashboard');
+                }
+
+                renderAllViews();
+            } catch (e) {
+                console.error("Error setting role:", e);
+            }
+        }
+
+        function showTab(tabId, tabElement) {
+            try {
+                // Hide all tab containers
+                const containers = document.querySelectorAll('.tab-view-container');
+                containers.forEach(c => c.classList.remove('active'));
+
+                // Show selected tab
+                const target = document.getElementById(tabId);
+                if (target) {
+                    target.classList.add('active');
+                }
+
+                // Update active nav-item
+                const navItems = document.querySelectorAll('.nav-item');
+                navItems.forEach(item => {
+                    const onclickAttr = item.getAttribute('onclick') || '';
+                    if (onclickAttr.includes(`'${tabId}'`) || (tabElement && item === tabElement)) {
+                        item.classList.add('active');
+                    } else {
+                        item.classList.remove('active');
+                    }
+                });
+
+                // Update Page Title
+                const pageHeader = document.getElementById('page-header-text');
+                if (pageHeader) {
+                    const cleanTitle = tabId.replace(/^(admin-|coach-|student-)/, '').replace(/-/g, ' ').toUpperCase();
+                    pageHeader.innerText = cleanTitle;
+                }
+
+                // Auto close mobile sidebar
+                const sidebar = document.getElementById('app-sidebar');
+                if (sidebar && window.innerWidth < 992) {
+                    sidebar.classList.remove('open');
+                }
+
+                renderAllViews();
+            } catch (e) {
+                console.error("Error showing tab:", e);
+            }
+        }
+
+        function toggleSidebar() {
+            try {
+                const sidebar = document.getElementById('app-sidebar');
+                if (sidebar) sidebar.classList.toggle('open');
+            } catch (e) {
+                console.error("Error toggling sidebar:", e);
+            }
+        }
+
+        function changeMonth(month, pillElement) {
+            try {
+                DB.selectedMonth = month;
+                const pills = document.querySelectorAll('.month-tab-pill');
+                pills.forEach(p => p.classList.remove('active'));
+                if (pillElement) {
+                    pillElement.classList.add('active');
+                } else {
+                    pills.forEach(p => {
+                        if (p.innerText.includes(month)) p.classList.add('active');
+                    });
+                }
+
+                const monthText = document.getElementById('active-month-text');
+                if (monthText) monthText.innerText = `Selected: ${month} 2026`;
+
+                renderAdminFeeTable();
+                renderAdminDashboard();
+            } catch (e) {
+                console.error("Error changing month:", e);
+            }
+        }
+
+        function switchActiveStudentChild(studentId) {
+            try {
+                DB.activeStudentId = studentId;
+                const stu = DB.students.find(s => s.id === studentId);
+                if (stu && DB.activeRole === 'student') {
+                    const topUserName = document.getElementById('top-user-name');
+                    const topUserRole = document.getElementById('top-user-role');
+                    const userAvatar = document.getElementById('user-avatar-letter');
+                    const sidebarUser = document.getElementById('sidebar-user-name');
+
+                    if (topUserName) topUserName.innerText = stu.name;
+                    if (topUserRole) topUserRole.innerText = `Student (${stu.belt})`;
+                    if (userAvatar) userAvatar.innerText = stu.name.charAt(0).toUpperCase();
+                    if (sidebarUser) sidebarUser.innerText = stu.name;
+                }
+                renderAllViews();
+                if (stu) triggerToast(`Switched active profile to ${stu.name} (${stu.id})`);
+            } catch (e) {
+                console.error("Error switching child:", e);
+            }
+        }
+
+        // ---------------- DYNAMIC VIEW RENDERERS ----------------
+        function renderAllViews() {
+            try {
+                renderAdminDashboard();
+                renderAdminFeeTable();
+                renderAdminStudentList();
+                renderPaymentVerificationQueue();
+                renderStudentDashboard();
+                renderStudentProfile();
+                renderStudentFees();
+                updateBadgeCounts();
+            } catch (e) {
+                console.error("Error rendering views:", e);
+            }
+        }
+
+        function updateBadgeCounts() {
+            try {
+                const pendingCount = DB.payments.filter(p => p.status === 'PENDING').length;
+                const badgePending = document.getElementById('admin-badge-pending');
+                const btnCountPay = document.getElementById('btn-count-pay');
+                const dbKpiUsers = document.getElementById('db-kpi-users');
+                const dbKpiPayments = document.getElementById('db-kpi-payments');
+                const dbKpiRequests = document.getElementById('db-kpi-requests');
+
+                if (badgePending) badgePending.innerText = pendingCount;
+                if (btnCountPay) btnCountPay.innerText = pendingCount;
+                if (dbKpiUsers) dbKpiUsers.innerText = DB.students.length;
+                if (dbKpiPayments) dbKpiPayments.innerText = DB.payments.length;
+                if (dbKpiRequests) {
+                    const totalReqs = DB.students.reduce((acc, s) => acc + (s.requests ? s.requests.length : 0), 0);
+                    dbKpiRequests.innerText = totalReqs;
+                }
+            } catch (e) {
+                console.error("Error updating badge counts:", e);
+            }
+        }
+
+        function renderAdminDashboard() {
+            try {
+                const totalTrainees = DB.students.length;
+                const paidCount = DB.students.filter(s => s.monthsPaid && s.monthsPaid.includes(DB.selectedMonth)).length;
+                const collectedRevenue = paidCount * 2000;
+                const dueCount = totalTrainees - paidCount;
+                const pendingRevenue = dueCount * 2000;
+                const pendingPayCount = DB.payments.filter(p => p.status === 'PENDING').length;
+
+                const countEl = document.getElementById('dash-trainees-count');
+                const revEl = document.getElementById('dash-revenue-val');
+                const revSubEl = document.getElementById('dash-rev-sub');
+                const pendEl = document.getElementById('dash-pending-val');
+
+                if (countEl) countEl.innerText = totalTrainees;
+                if (revEl) revEl.innerText = `₹${collectedRevenue.toLocaleString('en-IN')}`;
+                if (revSubEl) revSubEl.innerText = `${totalTrainees > 0 ? ((paidCount / totalTrainees) * 100).toFixed(1) : 0}% Collected`;
+                if (pendEl) pendEl.innerText = pendingPayCount;
+
+                const admPaidLbl = document.getElementById('admin-paid-lbl');
+                const admPaidVal = document.getElementById('admin-paid-val');
+                const admPaidSub = document.getElementById('admin-paid-sub');
+                const admDueLbl = document.getElementById('admin-due-lbl');
+                const admDueVal = document.getElementById('admin-due-val');
+                const admDueSub = document.getElementById('admin-due-sub');
+
+                if (admPaidLbl) admPaidLbl.innerText = `${DB.selectedMonth.toUpperCase()} 2026 COLLECTED`;
+                if (admPaidVal) admPaidVal.innerText = `₹${collectedRevenue.toLocaleString('en-IN')}`;
+                if (admPaidSub) admPaidSub.innerText = `${paidCount} Paid (₹2,000/mo)`;
+                if (admDueLbl) admDueLbl.innerText = `${DB.selectedMonth.toUpperCase()} 2026 PENDING`;
+                if (admDueVal) admDueVal.innerText = `₹${pendingRevenue.toLocaleString('en-IN')}`;
+                if (admDueSub) admDueSub.innerText = `${dueCount} Trainees Due`;
+            } catch (e) {
+                console.error("Error in renderAdminDashboard:", e);
+            }
+        }
+
+        function renderAdminFeeTable() {
+            try {
+                const tbody = document.getElementById('admin-fee-tbody');
+                if (!tbody) return;
+
+                const html = DB.students.map(s => {
+                    const isPaid = s.monthsPaid && s.monthsPaid.includes(DB.selectedMonth);
+                    return `
+                        <tr>
+                            <td>
+                                <strong>${s.name}</strong><br>
+                                <span style="font-family:'JetBrains Mono'; font-size:11px; color:var(--text-slate);">${s.id}</span>
+                            </td>
+                            <td>
+                                <span class="belt-chip">
+                                    <span class="belt-dot-icon" style="background:${s.beltColor || '#94A3B8'};"></span>
+                                    ${s.belt}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="status-chip ${s.admission ? 'success' : 'warning'}">
+                                    ${s.admission ? '✓ PAID' : 'PENDING'}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="status-chip ${s.uniform ? 'success' : 'warning'}">
+                                    ${s.uniform ? '✓ ISSUED' : 'PENDING'}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="status-chip ${isPaid ? 'success' : 'error'}">
+                                    ${isPaid ? `● ${DB.selectedMonth} PAID` : `⏳ ${DB.selectedMonth} DUE`}
+                                </span>
+                            </td>
+                            <td>
+                                ${isPaid ? 
+                                    `<button class="btn-outline-neutral" style="padding:6px 12px; font-size:11.5px;" onclick="downloadReceipt('PAY-${s.id}-${DB.selectedMonth}', '${s.name}', '${DB.selectedMonth}', 2000)">🧾 Receipt</button>` :
+                                    `<button class="btn-fill-primary" style="padding:6px 12px; font-size:11.5px;" onclick="markMonthPaidCash('${s.id}', '${DB.selectedMonth}')">💰 Mark Paid [Cash]</button>`
+                                }
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+                tbody.innerHTML = html;
+            } catch (e) {
+                console.error("Error rendering admin fee table:", e);
+            }
+        }
+
+        function renderAdminStudentList() {
+            try {
+                const tbody = document.getElementById('admin-student-list-tbody');
+                if (!tbody) return;
+
+                const html = DB.students.map(s => `
+                    <tr>
+                        <td><code style="font-family:'JetBrains Mono'; font-size:11.5px;">${s.id}</code></td>
+                        <td>
+                            <strong>${s.name}</strong><br>
+                            <span style="font-size:11px; color:var(--text-slate);">${s.email}</span>
+                        </td>
+                        <td>
+                            <span class="belt-chip">
+                                <span class="belt-dot-icon" style="background:${s.beltColor || '#94A3B8'};"></span>
+                                ${s.belt}
+                            </span>
+                        </td>
+                        <td><span style="font-size:12px; font-weight:600;">${s.batch}</span></td>
+                        <td><span style="font-size:12px; font-family:'JetBrains Mono';">${s.phone}</span></td>
+                        <td><span class="status-chip success">${s.status || 'ACTIVE'}</span></td>
+                        <td>
+                            <button class="btn-fill-primary" style="padding:6px 12px; font-size:11.5px;" onclick="openAdminEditModal('${s.id}')">✏️ Edit Dossier</button>
+                        </td>
+                    </tr>
+                `).join('');
+
+                tbody.innerHTML = html;
+            } catch (e) {
+                console.error("Error in renderAdminStudentList:", e);
+            }
+        }
+
+        function renderPaymentVerificationQueue() {
+            try {
+                const tbody = document.getElementById('payment-verification-tbody');
+                if (!tbody) return;
+
+                if (DB.payments.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:20px; color:var(--text-slate);">No payment records in queue.</td></tr>';
+                    return;
+                }
+
+                const html = DB.payments.map(p => `
+                    <tr>
+                        <td>
+                            <strong>${p.studentName}</strong><br>
+                            <span style="font-family:'JetBrains Mono'; font-size:11px; color:var(--text-slate);">${p.studentId}</span>
+                        </td>
+                        <td>${p.category}</td>
+                        <td><strong style="color:var(--royal-blue);">₹${p.amount.toLocaleString('en-IN')}</strong></td>
+                        <td><code style="font-family:'JetBrains Mono'; font-size:12px; background:var(--secondary-bg); padding:3px 6px; border-radius:4px;">${p.utr}</code></td>
+                        <td>${p.date}</td>
+                        <td>
+                            ${p.status === 'PENDING' ? `
+                                <div style="display:flex; gap:6px;">
+                                    <button class="btn-fill-primary" style="padding:5px 10px; font-size:11px; background:#16A34A;" onclick="approvePayment('${p.id}')">✓ Approve</button>
+                                    <button class="btn-outline-neutral" style="padding:5px 10px; font-size:11px; color:var(--status-error);" onclick="rejectPayment('${p.id}')">✕ Reject</button>
+                                </div>
+                            ` : `
+                                <span class="status-chip ${p.status === 'PAID' ? 'success' : 'error'}">● ${p.status}</span>
+                            `}
+                        </td>
+                    </tr>
+                `).join('');
+
+                tbody.innerHTML = html;
+            } catch (e) {
+                console.error("Error in renderPaymentVerificationQueue:", e);
+            }
+        }
+
+        function renderStudentDashboard() {
+            try {
+                const stu = DB.students.find(s => s.id === DB.activeStudentId) || DB.students[0];
+                if (!stu) return;
+
+                const feeStatusEl = document.getElementById('student-dash-fee-status');
+                if (feeStatusEl) {
+                    const isAugPaid = stu.monthsPaid && stu.monthsPaid.includes('Aug');
+                    feeStatusEl.innerText = isAugPaid ? 'PAID ✓' : 'DUE ⏳';
+                    feeStatusEl.style.color = isAugPaid ? 'var(--status-success)' : 'var(--status-error)';
+                }
+            } catch (e) {
+                console.error("Error in renderStudentDashboard:", e);
+            }
+        }
+
+        function renderStudentProfile() {
+            try {
+                const stu = DB.students.find(s => s.id === DB.activeStudentId) || DB.students[0];
+                if (!stu) return;
+
+                // Render Sibling switcher
+                const chipsContainer = document.getElementById('family-child-chips-container');
+                if (chipsContainer) {
+                    const children = DB.students.slice(0, 2); // Arun & Diya
+                    chipsContainer.innerHTML = children.map(c => `
+                        <button class="btn-outline-neutral ${c.id === stu.id ? 'active' : ''}" style="padding:6px 12px; font-size:12px; font-weight:700; border-radius:20px; background:${c.id === stu.id ? 'var(--royal-blue)' : 'white'}; color:${c.id === stu.id ? 'white' : 'var(--text-navy)'};" onclick="switchActiveStudentChild('${c.id}')">
+                            🥋 ${c.name} (${c.belt.split(' ')[0]})
+                        </button>
+                    `).join('');
+                }
+
+                // Profile Header Cards
+                const avatar = document.getElementById('stu-prof-avatar');
+                const fullname = document.getElementById('stu-prof-fullname');
+                const statusChip = document.getElementById('stu-prof-status-chip');
+                const idBadge = document.getElementById('stu-prof-id-badge');
+                const beltBadge = document.getElementById('stu-prof-belt-badge');
+                const levelBadge = document.getElementById('stu-prof-level-badge');
+
+                if (avatar) avatar.innerText = stu.name.charAt(0).toUpperCase();
+                if (fullname) fullname.innerText = stu.name.toUpperCase();
+                if (statusChip) statusChip.innerText = `● ${stu.status || 'ACTIVE TRAINEE'}`;
+                if (idBadge) idBadge.innerText = `ID: ${stu.id}`;
+                if (beltBadge) beltBadge.innerHTML = `<span class="belt-dot-icon" style="background:${stu.beltColor || '#78350F'};"></span> ${stu.belt}`;
+                if (levelBadge) levelBadge.innerText = `Level ${stu.beltLevel || 1}`;
+
+                // Row Details
+                const setEl = (id, val) => {
+                    const el = document.getElementById(id);
+                    if (el) el.innerText = val || '—';
+                };
+
+                setEl('row-stu-id', stu.id);
+                setEl('row-stu-username', stu.username || stu.name.toLowerCase().replace(/\s+/g, '.'));
+                setEl('row-stu-dob', `${stu.dob} (${stu.age || 16} Yrs)`);
+                setEl('row-stu-gender', stu.gender);
+                setEl('row-stu-blood', stu.bloodGroup);
+                setEl('row-stu-phone', stu.phone);
+                setEl('row-stu-email', stu.email);
+                setEl('row-stu-address', stu.address);
+                setEl('row-stu-emergency', stu.emergencyContact);
+
+                setEl('row-stu-joining', stu.joiningDate);
+                setEl('row-stu-belt-rank', stu.belt);
+                setEl('row-stu-belt-lvl', `Level ${stu.beltLevel || 1} Senior`);
+                setEl('row-stu-batch', stu.batch);
+                setEl('row-stu-days', stu.trainingDays || 'Monday to Saturday (6 Days/Wk)');
+                setEl('row-stu-coach', stu.coach);
+                setEl('row-stu-programs', stu.trainingPrograms);
+                setEl('row-stu-belt-history', stu.beltHistory || `${stu.belt}`);
+
+                setEl('row-stu-father', stu.fatherName);
+                setEl('row-stu-mother', stu.motherName);
+                setEl('row-stu-parent-email', stu.parentEmail);
+                setEl('row-stu-parent-phone', stu.parentPhone);
+                setEl('row-stu-occupation', stu.occupation);
+                setEl('row-stu-medical', stu.medicalNotes || 'None reported. 100% fit for combat training.');
+
+                // Student Requests
+                const reqTbody = document.getElementById('student-requests-tbody');
+                if (reqTbody) {
+                    if (!stu.requests || stu.requests.length === 0) {
+                        reqTbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:12px; color:var(--text-slate);">No pending requests submitted.</td></tr>';
+                    } else {
+                        reqTbody.innerHTML = stu.requests.map(r => `
+                            <tr>
+                                <td><code style="font-family:'JetBrains Mono'; font-size:11px;">${r.id}</code></td>
+                                <td><strong>${r.type}</strong></td>
+                                <td>${r.from}</td>
+                                <td><strong style="color:var(--deep-navy);">${r.to}</strong></td>
+                                <td>${r.reason}</td>
+                                <td><span class="status-chip ${r.status === 'APPROVED' ? 'success' : 'warning'}">${r.status === 'APPROVED' ? '✓ APPROVED' : '⏳ PENDING REVIEW'}</span></td>
+                            </tr>
+                        `).join('');
+                    }
+                }
+            } catch (e) {
+                console.error("Error in renderStudentProfile:", e);
+            }
+        }
+
+        function renderStudentFees() {
+            try {
+                const stu = DB.students.find(s => s.id === DB.activeStudentId) || DB.students[0];
+                if (!stu) return;
+
+                const clearedCount = stu.monthsPaid ? stu.monthsPaid.length : 0;
+                const remainingCount = Math.max(0, 12 - clearedCount);
+                const pendingCount = DB.payments.filter(p => p.studentId === stu.id && p.status === 'PENDING').length;
+
+                const paidCountEl = document.getElementById('student-paid-count');
+                const pendingCountEl = document.getElementById('student-pending-count');
+                const dueCountEl = document.getElementById('student-due-count');
+
+                if (paidCountEl) paidCountEl.innerText = `${clearedCount} / 12`;
+                if (pendingCountEl) pendingCountEl.innerText = pendingCount;
+                if (dueCountEl) dueCountEl.innerText = remainingCount;
+
+                const tbody = document.getElementById('student-payment-history-tbody');
+                if (tbody) {
+                    const studentPayments = DB.payments.filter(p => p.studentId === stu.id);
+                    if (studentPayments.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:15px; color:var(--text-slate);">No past transaction records found.</td></tr>';
+                    } else {
+                        tbody.innerHTML = studentPayments.map(p => `
+                            <tr>
+                                <td>${p.date}</td>
+                                <td><strong>${p.category}</strong></td>
+                                <td><strong style="color:var(--royal-blue);">₹${p.amount.toLocaleString('en-IN')}</strong></td>
+                                <td><code style="font-family:'JetBrains Mono'; font-size:11.5px;">${p.utr}</code></td>
+                                <td><span class="status-chip ${p.status === 'PAID' ? 'success' : 'warning'}">${p.status}</span></td>
+                                <td>
+                                    <button class="btn-outline-neutral" style="padding:4px 8px; font-size:11px;" onclick="downloadReceipt('${p.id}', '${p.studentName}', '${p.month}', ${p.amount})">📥 Receipt</button>
+                                </td>
+                            </tr>
+                        `).join('');
+                    }
+                }
+            } catch (e) {
+                console.error("Error in renderStudentFees:", e);
+            }
+        }
+
+        // ---------------- ACTIONS & APPROVALS ----------------
+        function approvePayment(payId) {
+            try {
+                const pay = DB.payments.find(p => p.id === payId);
+                if (!pay) return;
+
+                pay.status = 'PAID';
+                const stu = DB.students.find(s => s.id === pay.studentId);
+                if (stu && pay.month && pay.month !== 'Camp') {
+                    if (!stu.monthsPaid) stu.monthsPaid = [];
+                    if (!stu.monthsPaid.includes(pay.month)) {
+                        stu.monthsPaid.push(pay.month);
+                    }
+                }
+
+                renderAllViews();
+                triggerToast(`✓ Payment ${payId} approved & ${pay.month || ''} fees cleared for ${pay.studentName}!`);
+            } catch (e) {
+                console.error("Error approving payment:", e);
+            }
+        }
+
+        function rejectPayment(payId) {
+            try {
+                const pay = DB.payments.find(p => p.id === payId);
+                if (!pay) return;
+
+                pay.status = 'REJECTED';
+                renderAllViews();
+                triggerToast(`Payment ${payId} marked as rejected.`);
+            } catch (e) {
+                console.error("Error rejecting payment:", e);
+            }
+        }
+
+        function markMonthPaidCash(studentId, month) {
+            try {
+                const stu = DB.students.find(s => s.id === studentId);
+                if (!stu) return;
+
+                if (!stu.monthsPaid) stu.monthsPaid = [];
+                if (!stu.monthsPaid.includes(month)) {
+                    stu.monthsPaid.push(month);
+                }
+
+                const cashRef = 'CASH-' + Math.floor(100000 + Math.random() * 900000);
+                DB.payments.unshift({
+                    id: 'PAY-' + Math.floor(1000 + Math.random() * 9000),
+                    studentId: stu.id,
+                    studentName: stu.name,
+                    category: `Regular Karate Monthly Fee - ${month} 2026`,
+                    month: month,
+                    amount: 2000,
+                    utr: cashRef,
+                    date: `25 ${month} 2026`,
+                    status: 'PAID'
+                });
+
+                renderAllViews();
+                triggerToast(`✓ Cash fee cleared for ${stu.name} (${month} 2026). Receipt generated.`);
+            } catch (e) {
+                console.error("Error in markMonthPaidCash:", e);
+            }
+        }
+
+        function downloadReceipt(payId, studentName, month, amount) {
+            try {
+                const toastMsg = `🧾 Official Receipt Generated: ${payId} | ${studentName} | Month: ${month || 'Aug'} | ₹${amount || 2000}`;
+                triggerToast(toastMsg);
+                console.log("Downloading digital receipt:", { payId, studentName, month, amount });
+            } catch (e) {
+                console.error("Error downloading receipt:", e);
+            }
         }
 
         // ---------------- ADMIN MASTER STUDENT EDIT MODAL ----------------
         function openAdminEditModal(studentId) {
-            const stu = DB.students.find(s => s.id === studentId);
-            if (!stu) return;
+            try {
+                const stu = DB.students.find(s => s.id === studentId);
+                if (!stu) return;
 
-            document.getElementById('edit-stu-id').value = stu.id;
-            document.getElementById('admin-edit-title-name').innerText = `${stu.name} (${stu.id})`;
-            document.getElementById('edit-stu-userid').value = stu.id;
-            document.getElementById('edit-stu-fullname').value = stu.name;
-            document.getElementById('edit-stu-username').value = stu.username || stu.name.toLowerCase().replace(/\s+/g, '.');
-            document.getElementById('edit-stu-email').value = stu.email;
-            document.getElementById('edit-stu-phone').value = stu.phone;
-            document.getElementById('edit-stu-status').value = stu.status || 'ACTIVE';
+                const setVal = (id, v) => {
+                    const el = document.getElementById(id);
+                    if (el) el.value = v !== undefined && v !== null ? v : '';
+                };
 
-            document.getElementById('edit-stu-belt').value = stu.belt;
-            document.getElementById('edit-stu-beltlevel').value = stu.beltLevel || 1;
-            document.getElementById('edit-stu-batch').value = stu.batch;
-            document.getElementById('edit-stu-coach').value = stu.coach || 'Grandmaster Shihan Brucelee Raj';
-            document.getElementById('edit-stu-programs').value = stu.trainingPrograms || 'Regular Karate-Do';
+                setVal('edit-stu-id', stu.id);
+                const title = document.getElementById('admin-edit-title-name');
+                if (title) title.innerText = `${stu.name} (${stu.id})`;
+                setVal('edit-stu-userid', stu.id);
+                setVal('edit-stu-fullname', stu.name);
+                setVal('edit-stu-username', stu.username || stu.name.toLowerCase().replace(/\s+/g, '.'));
+                setVal('edit-stu-email', stu.email);
+                setVal('edit-stu-phone', stu.phone);
+                setVal('edit-stu-status', stu.status || 'ACTIVE');
 
-            document.getElementById('edit-stu-dob').value = stu.dob || '2008-01-01';
-            document.getElementById('edit-stu-gender').value = stu.gender || 'Male';
-            document.getElementById('edit-stu-blood').value = stu.bloodGroup || 'O+';
-            document.getElementById('edit-stu-father').value = stu.fatherName || '';
-            document.getElementById('edit-stu-mother').value = stu.motherName || '';
-            document.getElementById('edit-stu-parent-email').value = stu.parentEmail || '';
-            document.getElementById('edit-stu-emergency').value = stu.emergencyContact || '';
-            document.getElementById('edit-stu-occupation').value = stu.occupation || '';
-            document.getElementById('edit-stu-address').value = stu.address || '';
+                setVal('edit-stu-belt', stu.belt);
+                setVal('edit-stu-beltlevel', stu.beltLevel || 1);
+                setVal('edit-stu-batch', stu.batch);
+                setVal('edit-stu-coach', stu.coach || 'Grandmaster Shihan Brucelee Raj');
+                setVal('edit-stu-programs', stu.trainingPrograms || 'Regular Karate-Do');
 
-            document.getElementById('edit-stu-admission').value = stu.admission ? 'true' : 'false';
-            document.getElementById('edit-stu-uniform').value = stu.uniform ? 'true' : 'false';
+                setVal('edit-stu-dob', stu.dob || '2008-01-01');
+                setVal('edit-stu-gender', stu.gender || 'Male');
+                setVal('edit-stu-blood', stu.bloodGroup || 'O+');
+                setVal('edit-stu-father', stu.fatherName || '');
+                setVal('edit-stu-mother', stu.motherName || '');
+                setVal('edit-stu-parent-email', stu.parentEmail || '');
+                setVal('edit-stu-emergency', stu.emergencyContact || '');
+                setVal('edit-stu-occupation', stu.occupation || '');
+                setVal('edit-stu-address', stu.address || '');
 
-            document.getElementById('admin-student-edit-modal').style.display = 'flex';
+                setVal('edit-stu-admission', stu.admission ? 'true' : 'false');
+                setVal('edit-stu-uniform', stu.uniform ? 'true' : 'false');
+
+                const modal = document.getElementById('admin-student-edit-modal');
+                if (modal) modal.style.display = 'flex';
+            } catch (e) {
+                console.error("Error opening admin edit modal:", e);
+            }
         }
 
         function closeAdminEditModal() {
-            document.getElementById('admin-student-edit-modal').style.display = 'none';
+            try {
+                const modal = document.getElementById('admin-student-edit-modal');
+                if (modal) modal.style.display = 'none';
+            } catch (e) {
+                console.error("Error closing admin edit modal:", e);
+            }
         }
 
         function saveAdminStudentEdit() {
-            const sid = document.getElementById('edit-stu-id').value;
-            const stu = DB.students.find(s => s.id === sid);
-            if (!stu) return;
+            try {
+                const sidInput = document.getElementById('edit-stu-id');
+                const sid = sidInput ? sidInput.value : '';
+                const stu = DB.students.find(s => s.id === sid);
+                if (!stu) return;
 
-            stu.name = document.getElementById('edit-stu-fullname').value.trim();
-            stu.username = document.getElementById('edit-stu-username').value.trim();
-            stu.email = document.getElementById('edit-stu-email').value.trim();
-            stu.phone = document.getElementById('edit-stu-phone').value.trim();
-            stu.status = document.getElementById('edit-stu-status').value;
+                const getVal = (id) => {
+                    const el = document.getElementById(id);
+                    return el ? el.value.trim() : '';
+                };
 
-            stu.belt = document.getElementById('edit-stu-belt').value;
-            stu.beltLevel = parseInt(document.getElementById('edit-stu-beltlevel').value) || 1;
-            stu.beltColor = stu.belt.includes('White') ? '#94A3B8' : (stu.belt.includes('Yellow') ? '#EAB308' : (stu.belt.includes('Orange') ? '#F97316' : (stu.belt.includes('Green') ? '#16A34A' : (stu.belt.includes('Blue') ? '#2563EB' : (stu.belt.includes('Brown') ? '#78350F' : '#0F172A')))));
-            stu.batch = document.getElementById('edit-stu-batch').value;
-            stu.coach = document.getElementById('edit-stu-coach').value;
-            stu.trainingPrograms = document.getElementById('edit-stu-programs').value;
+                stu.name = getVal('edit-stu-fullname');
+                stu.username = getVal('edit-stu-username');
+                stu.email = getVal('edit-stu-email');
+                stu.phone = getVal('edit-stu-phone');
+                stu.status = getVal('edit-stu-status') || 'ACTIVE';
 
-            stu.dob = document.getElementById('edit-stu-dob').value;
-            stu.gender = document.getElementById('edit-stu-gender').value;
-            stu.bloodGroup = document.getElementById('edit-stu-blood').value;
-            stu.fatherName = document.getElementById('edit-stu-father').value;
-            stu.motherName = document.getElementById('edit-stu-mother').value;
-            stu.parentEmail = document.getElementById('edit-stu-parent-email').value;
-            stu.emergencyContact = document.getElementById('edit-stu-emergency').value;
-            stu.occupation = document.getElementById('edit-stu-occupation').value;
-            stu.address = document.getElementById('edit-stu-address').value;
+                stu.belt = getVal('edit-stu-belt');
+                stu.beltLevel = parseInt(getVal('edit-stu-beltlevel')) || 1;
+                stu.beltColor = stu.belt.includes('White') ? '#94A3B8' : (stu.belt.includes('Yellow') ? '#EAB308' : (stu.belt.includes('Orange') ? '#F97316' : (stu.belt.includes('Green') ? '#16A34A' : (stu.belt.includes('Blue') ? '#2563EB' : (stu.belt.includes('Brown') ? '#78350F' : '#0F172A')))));
+                stu.batch = getVal('edit-stu-batch');
+                stu.coach = getVal('edit-stu-coach');
+                stu.trainingPrograms = getVal('edit-stu-programs');
 
-            stu.admission = (document.getElementById('edit-stu-admission').value === 'true');
-            stu.uniform = (document.getElementById('edit-stu-uniform').value === 'true');
+                stu.dob = getVal('edit-stu-dob');
+                stu.gender = getVal('edit-stu-gender');
+                stu.bloodGroup = getVal('edit-stu-blood');
+                stu.fatherName = getVal('edit-stu-father');
+                stu.motherName = getVal('edit-stu-mother');
+                stu.parentEmail = getVal('edit-stu-parent-email');
+                stu.emergencyContact = getVal('edit-stu-emergency');
+                stu.occupation = getVal('edit-stu-occupation');
+                stu.address = getVal('edit-stu-address');
 
-            closeAdminEditModal();
-            renderAllViews();
-            triggerToast(`✓ SQLite Room DB updated for ${stu.name} (${stu.id})`);
+                const admEl = document.getElementById('edit-stu-admission');
+                const uniEl = document.getElementById('edit-stu-uniform');
+                stu.admission = admEl ? (admEl.value === 'true') : true;
+                stu.uniform = uniEl ? (uniEl.value === 'true') : true;
+
+                closeAdminEditModal();
+                renderAllViews();
+                triggerToast(`✓ Database updated for ${stu.name} (${stu.id})`);
+            } catch (e) {
+                console.error("Error saving admin student edit:", e);
+            }
         }
 
         function deleteStudentRecord() {
-            const sid = document.getElementById('edit-stu-id').value;
-            if (!confirm(`Are you sure you want to delete trainee ${sid}?`)) return;
+            try {
+                const sidInput = document.getElementById('edit-stu-id');
+                const sid = sidInput ? sidInput.value : '';
+                if (!confirm(`Are you sure you want to delete trainee ${sid}?`)) return;
 
-            DB.students = DB.students.filter(s => s.id !== sid);
-            closeAdminEditModal();
-            renderAllViews();
-            triggerToast(`🗑️ Trainee ${sid} removed from database`);
+                DB.students = DB.students.filter(s => s.id !== sid);
+                closeAdminEditModal();
+                renderAllViews();
+                triggerToast(`🗑️ Trainee ${sid} removed from database`);
+            } catch (e) {
+                console.error("Error deleting student:", e);
+            }
         }
 
         // ---------------- STUDENT SELF EDIT & REQUEST MODALS ----------------
         function openStudentEditSelfModal() {
-            const stu = DB.students.find(s => s.id === DB.activeStudentId) || DB.students[0];
-            document.getElementById('self-edit-phone').value = stu.phone;
-            document.getElementById('self-edit-email').value = stu.email;
-            document.getElementById('self-edit-address').value = stu.address;
-            document.getElementById('self-edit-emergency').value = stu.emergencyContact;
-            document.getElementById('student-edit-self-modal').style.display = 'flex';
+            try {
+                const stu = DB.students.find(s => s.id === DB.activeStudentId) || DB.students[0];
+                if (!stu) return;
+
+                const setVal = (id, v) => {
+                    const el = document.getElementById(id);
+                    if (el) el.value = v || '';
+                };
+
+                setVal('self-edit-phone', stu.phone);
+                setVal('self-edit-email', stu.email);
+                setVal('self-edit-address', stu.address);
+                setVal('self-edit-emergency', stu.emergencyContact);
+
+                const modal = document.getElementById('student-edit-self-modal');
+                if (modal) modal.style.display = 'flex';
+            } catch (e) {
+                console.error("Error opening self edit modal:", e);
+            }
         }
         function closeStudentEditSelfModal() {
-            document.getElementById('student-edit-self-modal').style.display = 'none';
+            try {
+                const modal = document.getElementById('student-edit-self-modal');
+                if (modal) modal.style.display = 'none';
+            } catch (e) {
+                console.error("Error closing self edit modal:", e);
+            }
         }
         function saveStudentSelfEdit() {
-            const stu = DB.students.find(s => s.id === DB.activeStudentId) || DB.students[0];
-            stu.phone = document.getElementById('self-edit-phone').value.trim();
-            stu.email = document.getElementById('self-edit-email').value.trim();
-            stu.address = document.getElementById('self-edit-address').value.trim();
-            stu.emergencyContact = document.getElementById('self-edit-emergency').value.trim();
+            try {
+                const stu = DB.students.find(s => s.id === DB.activeStudentId) || DB.students[0];
+                if (!stu) return;
 
-            closeStudentEditSelfModal();
-            renderAllViews();
-            triggerToast('✓ Your contact profile has been saved.');
+                const getVal = (id) => {
+                    const el = document.getElementById(id);
+                    return el ? el.value.trim() : '';
+                };
+
+                stu.phone = getVal('self-edit-phone');
+                stu.email = getVal('self-edit-email');
+                stu.address = getVal('self-edit-address');
+                stu.emergencyContact = getVal('self-edit-emergency');
+
+                closeStudentEditSelfModal();
+                renderAllViews();
+                triggerToast('✓ Your contact profile has been saved.');
+            } catch (e) {
+                console.error("Error saving self edit:", e);
+            }
         }
 
         function openStudentRequestModal() {
-            document.getElementById('student-request-modal').style.display = 'flex';
+            try {
+                const modal = document.getElementById('student-request-modal');
+                if (modal) modal.style.display = 'flex';
+            } catch (e) {
+                console.error("Error opening request modal:", e);
+            }
         }
         function closeStudentRequestModal() {
-            document.getElementById('student-request-modal').style.display = 'none';
+            try {
+                const modal = document.getElementById('student-request-modal');
+                if (modal) modal.style.display = 'none';
+            } catch (e) {
+                console.error("Error closing request modal:", e);
+            }
         }
         function submitOfficialStudentRequest() {
-            const stu = DB.students.find(s => s.id === DB.activeStudentId) || DB.students[0];
-            const type = document.getElementById('req-type').value;
-            const val = document.getElementById('req-val').value.trim();
-            const reason = document.getElementById('req-reason').value.trim();
+            try {
+                const stu = DB.students.find(s => s.id === DB.activeStudentId) || DB.students[0];
+                if (!stu) return;
 
-            if (!val || !reason) {
-                alert('Please fill out the requested change value and reason');
-                return;
+                const typeEl = document.getElementById('req-type');
+                const valEl = document.getElementById('req-val');
+                const reasonEl = document.getElementById('req-reason');
+
+                const type = typeEl ? typeEl.value : 'Belt Update';
+                const val = valEl ? valEl.value.trim() : '';
+                const reason = reasonEl ? reasonEl.value.trim() : '';
+
+                if (!val || !reason) {
+                    alert('Please fill out the requested change value and reason');
+                    return;
+                }
+
+                const reqId = 'REQ-2026-' + Math.floor(100 + Math.random() * 900);
+                if (!stu.requests) stu.requests = [];
+                stu.requests.unshift({
+                    id: reqId,
+                    type: type,
+                    from: type === 'Belt Update' ? stu.belt : (type === 'Batch Transfer' ? stu.batch : 'Current Profile'),
+                    to: val,
+                    reason: reason,
+                    status: 'PENDING'
+                });
+
+                closeStudentRequestModal();
+                renderAllViews();
+                triggerToast(`✓ Official Request ${reqId} Submitted to Shihan Brucelee Raj`);
+            } catch (e) {
+                console.error("Error submitting student request:", e);
             }
-
-            const reqId = 'REQ-2026-' + Math.floor(100 + Math.random() * 900);
-            if (!stu.requests) stu.requests = [];
-            stu.requests.unshift({
-                id: reqId,
-                type: type,
-                from: type === 'Belt Update' ? stu.belt : (type === 'Batch Transfer' ? stu.batch : 'Current Profile'),
-                to: val,
-                reason: reason,
-                status: 'PENDING'
-            });
-
-            closeStudentRequestModal();
-            renderAllViews();
-            triggerToast(`✓ Official Request ${reqId} Submitted to Shihan Brucelee Raj`);
         }
 
         // ---------------- DATABASE SCHEMA INSPECTOR & SQL SIMULATOR ----------------
         function inspectTable(tbl) {
-            const container = document.getElementById('db-table-output-container');
-            if (!container) return;
+            try {
+                const container = document.getElementById('db-table-output-container');
+                if (!container) return;
 
-            let html = '';
-            if (tbl === 'users') {
-                html = `
-                    <div style="font-size:12px; font-weight:800; color:var(--text-navy); margin-bottom:6px;">TABLE: <code>users</code> (Entity: UserAccountEntity • Count: ${DB.students.length})</div>
-                    <table>
-                        <thead>
-                            <tr><th>userId</th><th>fullName</th><th>role</th><th>currentBelt</th><th>batchName</th><th>phone</th><th>bloodGroup</th><th>parentEmail</th><th>status</th></tr>
-                        </thead>
-                        <tbody>
-                            ${DB.students.map(s => `
-                                <tr>
-                                    <td><code>${s.id}</code></td>
-                                    <td><strong>${s.name}</strong></td>
-                                    <td>STUDENT</td>
-                                    <td>${s.belt}</td>
-                                    <td>${s.batch}</td>
-                                    <td>${s.phone}</td>
-                                    <td>${s.bloodGroup}</td>
-                                    <td>${s.parentEmail}</td>
-                                    <td><span class="status-chip success">${s.status}</span></td>
-                                </tr>
-                            `).join('')}
-                        </tbody>
-                    </table>
-                `;
-            } else if (tbl === 'batches') {
-                html = `
-                    <div style="font-size:12px; font-weight:800; color:var(--text-navy); margin-bottom:6px;">TABLE: <code>batches</code> (Entity: BatchEntity • Count: 6)</div>
-                    <table>
-                        <thead>
-                            <tr><th>batchId</th><th>batchName</th><th>timing</th><th>days</th><th>assignedCoach</th><th>capacity</th></tr>
-                        </thead>
-                        <tbody>
-                            <tr><td><code>BATCH-001</code></td><td>Morning General Karate</td><td>06:00 AM – 08:00 AM</td><td>Mon to Sat</td><td>Renshi V. Surya (5th Dan)</td><td>30</td></tr>
-                            <tr><td><code>BATCH-002</code></td><td>Evening Junior Cadets</td><td>05:00 PM – 06:00 PM</td><td>Mon to Sat</td><td>Sensei Rajesh Kumar (3rd Dan)</td><td>25</td></tr>
-                            <tr><td><code>BATCH-003</code></td><td>Evening Advanced & Dan</td><td>06:00 PM – 08:00 PM</td><td>Mon to Sat</td><td>Grandmaster Shihan Brucelee Raj</td><td>25</td></tr>
-                            <tr><td><code>BATCH-004</code></td><td>Weekend Weapons Kobudo</td><td>07:00 AM – 10:00 AM</td><td>Sat & Sun</td><td>Grandmaster Shihan Brucelee Raj</td><td>20</td></tr>
-                            <tr><td><code>BATCH-005</code></td><td>Women Practical Self Defence</td><td>04:00 PM – 05:00 PM</td><td>Tue, Thu, Sat</td><td>Renshi V. Surya</td><td>20</td></tr>
-                            <tr><td><code>BATCH-006</code></td><td>Elite Kumite Sparring Squad</td><td>08:00 PM – 09:30 PM</td><td>Mon, Wed, Fri</td><td>Grandmaster Shihan Brucelee Raj</td><td>15</td></tr>
-                        </tbody>
-                    </table>
-                `;
-            } else if (tbl === 'payment_records') {
-                html = `
-                    <div style="font-size:12px; font-weight:800; color:var(--text-navy); margin-bottom:6px;">TABLE: <code>payment_records</code> (Entity: PaymentRecordEntity • Count: ${DB.payments.length})</div>
-                    <table>
-                        <thead>
-                            <tr><th>paymentId</th><th>studentId</th><th>studentName</th><th>category</th><th>amount</th><th>utrReference</th><th>status</th></tr>
-                        </thead>
-                        <tbody>
-                            ${DB.payments.map(p => `
-                                <tr>
-                                    <td><code>${p.id}</code></td>
-                                    <td>${p.studentId}</td>
-                                    <td><strong>${p.studentName}</strong></td>
-                                    <td>${p.category}</td>
-                                    <td>₹${p.amount.toLocaleString('en-IN')}</td>
-                                    <td><code>${p.utr}</code></td>
-                                    <td><span class="status-chip ${p.status === 'PAID' ? 'success' : 'warning'}">${p.status}</span></td>
-                                </tr>
-                            `).join('')}
-                        </tbody>
-                    </table>
-                `;
-            } else if (tbl === 'student_requests') {
-                html = `
-                    <div style="font-size:12px; font-weight:800; color:var(--text-navy); margin-bottom:6px;">TABLE: <code>student_requests</code> (Entity: StudentRequestEntity)</div>
-                    <table>
-                        <thead>
-                            <tr><th>requestId</th><th>studentId</th><th>requestType</th><th>currentValue</th><th>requestedValue</th><th>status</th></tr>
-                        </thead>
-                        <tbody>
-                            <tr><td><code>REQ-2026-081</code></td><td>ST-2026-001</td><td>Belt Update</td><td>Brown Belt 3rd Kyu</td><td>Black Belt 1st Dan (Shodan)</td><td><span class="status-chip warning">PENDING</span></td></tr>
-                            <tr><td><code>REQ-2026-082</code></td><td>ST-2026-003</td><td>Batch Transfer</td><td>Batch 2 (Junior)</td><td>Batch 3 (Evening Advanced)</td><td><span class="status-chip success">APPROVED</span></td></tr>
-                        </tbody>
-                    </table>
-                `;
-            } else {
-                html = `
-                    <div style="font-size:12px; font-weight:800; color:var(--text-navy); margin-bottom:6px;">TABLE: <code>${tbl}</code></div>
-                    <p style="font-size:12.5px; color:var(--text-slate);">Loaded normalized Room entity schema with active SQLite indexes.</p>
-                `;
+                let html = '';
+                if (tbl === 'users') {
+                    html = `
+                        <div style="font-size:12px; font-weight:800; color:var(--text-navy); margin-bottom:6px;">TABLE: <code>users</code> (Entity: UserAccountEntity • Count: ${DB.students.length})</div>
+                        <table>
+                            <thead>
+                                <tr><th>userId</th><th>fullName</th><th>role</th><th>currentBelt</th><th>batchName</th><th>phone</th><th>bloodGroup</th><th>parentEmail</th><th>status</th></tr>
+                            </thead>
+                            <tbody>
+                                ${DB.students.map(s => `
+                                    <tr>
+                                        <td><code>${s.id}</code></td>
+                                        <td><strong>${s.name}</strong></td>
+                                        <td>STUDENT</td>
+                                        <td>${s.belt}</td>
+                                        <td>${s.batch}</td>
+                                        <td>${s.phone}</td>
+                                        <td>${s.bloodGroup}</td>
+                                        <td>${s.parentEmail}</td>
+                                        <td><span class="status-chip success">${s.status}</span></td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    `;
+                } else if (tbl === 'batches') {
+                    html = `
+                        <div style="font-size:12px; font-weight:800; color:var(--text-navy); margin-bottom:6px;">TABLE: <code>batches</code> (Entity: BatchEntity • Count: 6)</div>
+                        <table>
+                            <thead>
+                                <tr><th>batchId</th><th>batchName</th><th>timing</th><th>days</th><th>assignedCoach</th><th>capacity</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td><code>BATCH-001</code></td><td>Morning General Karate</td><td>06:00 AM – 08:00 AM</td><td>Mon to Sat</td><td>Renshi V. Surya (5th Dan)</td><td>30</td></tr>
+                                <tr><td><code>BATCH-002</code></td><td>Evening Junior Cadets</td><td>05:00 PM – 06:00 PM</td><td>Mon to Sat</td><td>Sensei Rajesh Kumar (3rd Dan)</td><td>25</td></tr>
+                                <tr><td><code>BATCH-003</code></td><td>Evening Advanced & Dan</td><td>06:00 PM – 08:00 PM</td><td>Mon to Sat</td><td>Grandmaster Shihan Brucelee Raj</td><td>25</td></tr>
+                                <tr><td><code>BATCH-004</code></td><td>Weekend Weapons Kobudo</td><td>07:00 AM – 10:00 AM</td><td>Sat & Sun</td><td>Grandmaster Shihan Brucelee Raj</td><td>20</td></tr>
+                                <tr><td><code>BATCH-005</code></td><td>Women Practical Self Defence</td><td>04:00 PM – 05:00 PM</td><td>Tue, Thu, Sat</td><td>Renshi V. Surya</td><td>20</td></tr>
+                                <tr><td><code>BATCH-006</code></td><td>Elite Kumite Sparring Squad</td><td>08:00 PM – 09:30 PM</td><td>Mon, Wed, Fri</td><td>Grandmaster Shihan Brucelee Raj</td><td>15</td></tr>
+                            </tbody>
+                        </table>
+                    `;
+                } else if (tbl === 'payment_records') {
+                    html = `
+                        <div style="font-size:12px; font-weight:800; color:var(--text-navy); margin-bottom:6px;">TABLE: <code>payment_records</code> (Entity: PaymentRecordEntity • Count: ${DB.payments.length})</div>
+                        <table>
+                            <thead>
+                                <tr><th>paymentId</th><th>studentId</th><th>studentName</th><th>category</th><th>amount</th><th>utrReference</th><th>status</th></tr>
+                            </thead>
+                            <tbody>
+                                ${DB.payments.map(p => `
+                                    <tr>
+                                        <td><code>${p.id}</code></td>
+                                        <td>${p.studentId}</td>
+                                        <td><strong>${p.studentName}</strong></td>
+                                        <td>${p.category}</td>
+                                        <td>₹${p.amount.toLocaleString('en-IN')}</td>
+                                        <td><code>${p.utr}</code></td>
+                                        <td><span class="status-chip ${p.status === 'PAID' ? 'success' : 'warning'}">${p.status}</span></td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    `;
+                } else if (tbl === 'student_requests') {
+                    html = `
+                        <div style="font-size:12px; font-weight:800; color:var(--text-navy); margin-bottom:6px;">TABLE: <code>student_requests</code> (Entity: StudentRequestEntity)</div>
+                        <table>
+                            <thead>
+                                <tr><th>requestId</th><th>studentId</th><th>requestType</th><th>currentValue</th><th>requestedValue</th><th>status</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td><code>REQ-2026-081</code></td><td>ST-2026-001</td><td>Belt Update</td><td>Brown Belt 3rd Kyu</td><td>Black Belt 1st Dan (Shodan)</td><td><span class="status-chip warning">PENDING</span></td></tr>
+                                <tr><td><code>REQ-2026-082</code></td><td>ST-2026-003</td><td>Batch Transfer</td><td>Batch 2 (Junior)</td><td>Batch 3 (Evening Advanced)</td><td><span class="status-chip success">APPROVED</span></td></tr>
+                            </tbody>
+                        </table>
+                    `;
+                } else {
+                    html = `
+                        <div style="font-size:12px; font-weight:800; color:var(--text-navy); margin-bottom:6px;">TABLE: <code>${tbl}</code></div>
+                        <p style="font-size:12.5px; color:var(--text-slate);">Loaded normalized entity schema with active database indexes.</p>
+                    `;
+                }
+
+                container.innerHTML = html;
+            } catch (e) {
+                console.error("Error in inspectTable:", e);
             }
-
-            container.innerHTML = html;
         }
 
         function runSqlSimulator() {
-            triggerToast('✓ SQL Query executed successfully against Room Database in-memory cache.');
+            triggerToast('✓ SQL Query executed successfully against in-memory cache.');
             inspectTable('users');
         }
 
         // ---------------- MODAL MANAGEMENT ----------------
         function openPaymentModal() {
-            document.getElementById('payment-modal').style.display = 'flex';
+            try {
+                const modal = document.getElementById('payment-modal');
+                if (modal) modal.style.display = 'flex';
+            } catch (e) {
+                console.error("Error opening payment modal:", e);
+            }
         }
         function closePaymentModal() {
-            document.getElementById('payment-modal').style.display = 'none';
+            try {
+                const modal = document.getElementById('payment-modal');
+                if (modal) modal.style.display = 'none';
+            } catch (e) {
+                console.error("Error closing payment modal:", e);
+            }
         }
         function updateModalAmount() {
-            const cat = document.getElementById('modal-fee-cat').value;
-            let amt = 2000;
-            if (cat.includes('1-Day')) amt = 4999;
-            else if (cat.includes('3-Days')) amt = 9999;
-            else if (cat.includes('1-Week')) amt = 14999;
-            else if (cat.includes('Grading')) amt = 1500;
-            document.getElementById('modal-amount').value = amt;
+            try {
+                const catEl = document.getElementById('modal-fee-cat');
+                const amtEl = document.getElementById('modal-amount');
+                if (!catEl || !amtEl) return;
+                const cat = catEl.value;
+                let amt = 2000;
+                if (cat.includes('1-Day')) amt = 4999;
+                else if (cat.includes('3-Days')) amt = 9999;
+                else if (cat.includes('1-Week')) amt = 14999;
+                else if (cat.includes('Grading')) amt = 1500;
+                amtEl.value = amt;
+            } catch (e) {
+                console.error("Error updating modal amount:", e);
+            }
         }
 
         function submitPayment() {
-            const cat = document.getElementById('modal-fee-cat').value;
-            const amt = parseFloat(document.getElementById('modal-amount').value);
-            const utr = document.getElementById('modal-utr').value.trim();
-            const curStu = DB.students.find(s => s.id === DB.activeStudentId) || DB.students[0];
+            try {
+                const catEl = document.getElementById('modal-fee-cat');
+                const amtEl = document.getElementById('modal-amount');
+                const utrEl = document.getElementById('modal-utr');
 
-            if (!utr) {
-                alert('Please enter a valid Transaction UTR reference number');
-                return;
+                const cat = catEl ? catEl.value : 'Regular Karate Monthly Fee';
+                const amt = amtEl ? parseFloat(amtEl.value) : 2000;
+                const utr = utrEl ? utrEl.value.trim() : '';
+                const curStu = DB.students.find(s => s.id === DB.activeStudentId) || DB.students[0];
+
+                if (!utr) {
+                    alert('Please enter a valid Transaction UTR reference number');
+                    return;
+                }
+
+                const newPay = {
+                    id: 'PAY-' + Math.floor(1000 + Math.random() * 9000),
+                    studentId: curStu.id,
+                    studentName: curStu.name,
+                    category: cat,
+                    month: cat.includes('Aug') ? 'Aug' : (cat.includes('Sep') ? 'Sep' : 'Camp'),
+                    amount: amt,
+                    utr: utr,
+                    date: '25 Aug 2026',
+                    status: 'PENDING'
+                };
+
+                DB.payments.unshift(newPay);
+                closePaymentModal();
+                renderAllViews();
+                triggerToast('✓ Payment submitted for Admin Verification!');
+            } catch (e) {
+                console.error("Error submitting payment:", e);
             }
-
-            const newPay = {
-                id: 'PAY-' + Math.floor(1000 + Math.random() * 9000),
-                studentId: curStu.id,
-                studentName: curStu.name,
-                category: cat,
-                month: cat.includes('Aug') ? 'Aug' : (cat.includes('Sep') ? 'Sep' : 'Camp'),
-                amount: amt,
-                utr: utr,
-                date: '25 Aug 2026',
-                status: 'PENDING'
-            };
-
-            DB.payments.unshift(newPay);
-            closePaymentModal();
-            renderAllViews();
-            triggerToast('✓ Payment submitted for Admin Verification!');
         }
 
         function openStudentModal() {
-            document.getElementById('student-modal').style.display = 'flex';
+            try {
+                const modal = document.getElementById('student-modal');
+                if (modal) modal.style.display = 'flex';
+            } catch (e) {
+                console.error("Error opening student modal:", e);
+            }
         }
         function closeStudentModal() {
-            document.getElementById('student-modal').style.display = 'none';
+            try {
+                const modal = document.getElementById('student-modal');
+                if (modal) modal.style.display = 'none';
+            } catch (e) {
+                console.error("Error closing student modal:", e);
+            }
         }
         function submitNewStudent() {
-            const name = document.getElementById('new-stu-name').value.trim();
-            const father = document.getElementById('new-stu-father').value.trim();
-            const belt = document.getElementById('new-stu-belt').value;
-            const batch = document.getElementById('new-stu-batch').value;
-            const phone = document.getElementById('new-stu-phone').value.trim();
+            try {
+                const nameEl = document.getElementById('new-stu-name');
+                const fatherEl = document.getElementById('new-stu-father');
+                const beltEl = document.getElementById('new-stu-belt');
+                const batchEl = document.getElementById('new-stu-batch');
+                const phoneEl = document.getElementById('new-stu-phone');
 
-            if (!name) {
-                alert('Please enter student full name');
-                return;
+                const name = nameEl ? nameEl.value.trim() : '';
+                const father = fatherEl ? fatherEl.value.trim() : 'Guardian';
+                const belt = beltEl ? beltEl.value : 'White Belt 10th Kyu';
+                const batch = batchEl ? batchEl.value : 'Batch 1 (Morning 6-8 AM)';
+                const phone = phoneEl ? phoneEl.value.trim() : '+91 98000 00000';
+
+                if (!name) {
+                    alert('Please enter student full name');
+                    return;
+                }
+
+                const newId = 'ST-2026-0' + (DB.students.length + 1).toString().padStart(2, '0');
+                DB.students.push({
+                    id: newId,
+                    name: name,
+                    username: name.toLowerCase().replace(/\s+/g, '.'),
+                    email: `${name.toLowerCase().replace(/\s+/g, '.')}@gmail.com`,
+                    dob: '2010-01-01',
+                    age: 16,
+                    gender: 'Male',
+                    bloodGroup: 'O+',
+                    belt: belt,
+                    beltLevel: 1,
+                    beltColor: belt.includes('White') ? '#94A3B8' : (belt.includes('Yellow') ? '#EAB308' : '#16A34A'),
+                    beltHistory: `${belt.split(' ')[0]} (Aug)`,
+                    batch: batch,
+                    batchId: 'BATCH-001',
+                    coach: 'Renshi V. Surya',
+                    phone: phone || '+91 98000 00000',
+                    address: 'Visakhapatnam Dojo Zone',
+                    emergencyContact: phone || '+91 98000 00000',
+                    joiningDate: '25 August 2026',
+                    trainingPrograms: 'Regular Karate-Do',
+                    trainingDays: 'Monday to Saturday',
+                    fatherName: father || 'Guardian',
+                    motherName: 'Mother',
+                    parentEmail: `${name.toLowerCase().replace(/\s+/g, '.')}@gmail.com`,
+                    parentPhone: phone || '+91 98000 00000',
+                    occupation: 'Parent',
+                    status: 'ACTIVE',
+                    admission: true,
+                    uniform: true,
+                    monthsPaid: ['Aug'],
+                    medicalNotes: 'Fit.',
+                    requests: []
+                });
+
+                closeStudentModal();
+                renderAllViews();
+                triggerToast(`✓ Student ${name} Registered successfully (${newId})`);
+            } catch (e) {
+                console.error("Error in submitNewStudent:", e);
             }
-
-            const newId = 'ST-2026-0' + (DB.students.length + 1).toString().padStart(2, '0');
-            DB.students.push({
-                id: newId,
-                name: name,
-                username: name.toLowerCase().replace(/\s+/g, '.'),
-                email: `${name.toLowerCase().replace(/\s+/g, '.')}@gmail.com`,
-                dob: '2010-01-01',
-                age: 16,
-                gender: 'Male',
-                bloodGroup: 'O+',
-                belt: belt,
-                beltLevel: 1,
-                beltColor: belt.includes('White') ? '#94A3B8' : (belt.includes('Yellow') ? '#EAB308' : '#16A34A'),
-                beltHistory: `${belt.split(' ')[0]} (Aug)`,
-                batch: batch,
-                batchId: 'BATCH-001',
-                coach: 'Renshi V. Surya',
-                phone: phone || '+91 98000 00000',
-                address: 'Visakhapatnam Dojo Zone',
-                emergencyContact: phone || '+91 98000 00000',
-                joiningDate: '25 August 2026',
-                trainingPrograms: 'Regular Karate-Do',
-                trainingDays: 'Monday to Saturday',
-                fatherName: father || 'Guardian',
-                motherName: 'Mother',
-                parentEmail: `${name.toLowerCase().replace(/\s+/g, '.')}@gmail.com`,
-                parentPhone: phone || '+91 98000 00000',
-                occupation: 'Parent',
-                status: 'ACTIVE',
-                admission: true,
-                uniform: true,
-                monthsPaid: ['Aug'],
-                medicalNotes: 'Fit.',
-                requests: []
-            });
-
-            closeStudentModal();
-            renderAllViews();
-            triggerToast(`✓ Student ${name} Registered successfully (${newId})`);
         }
 
         // ---------------- CHAT MESSAGES ----------------
         function sendAdminChat() {
-            const input = document.getElementById('admin-chat-input');
-            const txt = input.value.trim();
-            if (!txt) return;
+            try {
+                const input = document.getElementById('admin-chat-input');
+                if (!input) return;
+                const txt = input.value.trim();
+                if (!txt) return;
 
-            const box = document.getElementById('admin-chat-messages');
-            box.innerHTML += `<div style="background:#EFF6FF; border:1px solid #BFDBFE; padding:12px; border-radius:10px; align-self:flex-end;"><strong>Shihan Brucelee Raj:</strong> ${txt}</div>`;
-            
-            // Mirror to student chat
-            const stuBox = document.getElementById('student-chat-messages');
-            if (stuBox) stuBox.innerHTML += `<div style="background:var(--secondary-bg); padding:12px; border-radius:10px; align-self:flex-start;"><strong>Shihan Brucelee Raj:</strong> ${txt}</div>`;
-            
-            input.value = '';
-            box.scrollTop = box.scrollHeight;
+                const box = document.getElementById('admin-chat-messages');
+                if (box) {
+                    box.innerHTML += `<div style="background:#EFF6FF; border:1px solid #BFDBFE; padding:12px; border-radius:10px; align-self:flex-end;"><strong>Shihan Brucelee Raj:</strong> ${txt}</div>`;
+                    box.scrollTop = box.scrollHeight;
+                }
+                
+                const stuBox = document.getElementById('student-chat-messages');
+                if (stuBox) {
+                    stuBox.innerHTML += `<div style="background:var(--secondary-bg); padding:12px; border-radius:10px; align-self:flex-start;"><strong>Shihan Brucelee Raj:</strong> ${txt}</div>`;
+                    stuBox.scrollTop = stuBox.scrollHeight;
+                }
+                
+                input.value = '';
+            } catch (e) {
+                console.error("Error sending admin chat:", e);
+            }
         }
 
         function sendStudentChat() {
-            const input = document.getElementById('student-chat-input');
-            const txt = input.value.trim();
-            if (!txt) return;
+            try {
+                const input = document.getElementById('student-chat-input');
+                if (!input) return;
+                const txt = input.value.trim();
+                if (!txt) return;
 
-            const stu = DB.students.find(s => s.id === DB.activeStudentId) || DB.students[0];
-            const box = document.getElementById('student-chat-messages');
-            box.innerHTML += `<div style="background:#EFF6FF; border:1px solid #BFDBFE; padding:12px; border-radius:10px; align-self:flex-end;"><strong>${stu.name}:</strong> ${txt}</div>`;
-            
-            // Mirror to admin chat
-            const adminBox = document.getElementById('admin-chat-messages');
-            if (adminBox) adminBox.innerHTML += `<div style="background:var(--secondary-bg); padding:12px; border-radius:10px; align-self:flex-start;"><strong>${stu.name} (${stu.id}):</strong> ${txt}</div>`;
-            
-            input.value = '';
-            box.scrollTop = box.scrollHeight;
+                const stu = DB.students.find(s => s.id === DB.activeStudentId) || DB.students[0];
+                const box = document.getElementById('student-chat-messages');
+                if (box) {
+                    box.innerHTML += `<div style="background:#EFF6FF; border:1px solid #BFDBFE; padding:12px; border-radius:10px; align-self:flex-end;"><strong>${stu.name}:</strong> ${txt}</div>`;
+                    box.scrollTop = box.scrollHeight;
+                }
+                
+                const adminBox = document.getElementById('admin-chat-messages');
+                if (adminBox) {
+                    adminBox.innerHTML += `<div style="background:var(--secondary-bg); padding:12px; border-radius:10px; align-self:flex-start;"><strong>${stu.name} (${stu.id}):</strong> ${txt}</div>`;
+                    adminBox.scrollTop = adminBox.scrollHeight;
+                }
+                
+                input.value = '';
+            } catch (e) {
+                console.error("Error sending student chat:", e);
+            }
         }
 
         // ---------------- TOAST NOTIFICATION ----------------
         function triggerToast(msg) {
-            const toast = document.getElementById('toast-bar');
-            document.getElementById('toast-text').innerText = msg;
-            toast.style.display = 'flex';
-            setTimeout(() => {
-                toast.style.display = 'none';
-            }, 3200);
+            try {
+                const toast = document.getElementById('toast-bar');
+                const textEl = document.getElementById('toast-text');
+                if (toast && textEl) {
+                    textEl.innerText = msg;
+                    toast.style.display = 'flex';
+                    setTimeout(() => {
+                        toast.style.display = 'none';
+                    }, 3200);
+                }
+            } catch (e) {
+                console.error("Error showing toast:", e);
+            }
         }
 
         function syncAllPortals() {
@@ -3371,11 +4143,58 @@
             triggerToast('🔄 All Portals & Data Stores Synchronized');
         }
 
-        // Initialize on load
-        window.addEventListener('DOMContentLoaded', () => {
+        // ---------------- GLOBAL WINDOW EXPORTS (GUARANTEE ACCESSIBILITY EVERYWHERE) ----------------
+        window.openAuthModal = openAuthModal;
+        window.closeAuthModal = closeAuthModal;
+        window.switchAuthTab = switchAuthTab;
+        window.quickLogin = quickLogin;
+        window.performAuthSignIn = performAuthSignIn;
+        window.performAuthRegister = performAuthRegister;
+        window.performAuthReset = performAuthReset;
+        window.setRole = setRole;
+        window.showTab = showTab;
+        window.toggleSidebar = toggleSidebar;
+        window.changeMonth = changeMonth;
+        window.switchActiveStudentChild = switchActiveStudentChild;
+        window.renderAllViews = renderAllViews;
+        window.approvePayment = approvePayment;
+        window.rejectPayment = rejectPayment;
+        window.markMonthPaidCash = markMonthPaidCash;
+        window.downloadReceipt = downloadReceipt;
+        window.openAdminEditModal = openAdminEditModal;
+        window.closeAdminEditModal = closeAdminEditModal;
+        window.saveAdminStudentEdit = saveAdminStudentEdit;
+        window.deleteStudentRecord = deleteStudentRecord;
+        window.openStudentEditSelfModal = openStudentEditSelfModal;
+        window.closeStudentEditSelfModal = closeStudentEditSelfModal;
+        window.saveStudentSelfEdit = saveStudentSelfEdit;
+        window.openStudentRequestModal = openStudentRequestModal;
+        window.closeStudentRequestModal = closeStudentRequestModal;
+        window.submitOfficialStudentRequest = submitOfficialStudentRequest;
+        window.inspectTable = inspectTable;
+        window.runSqlSimulator = runSqlSimulator;
+        window.openPaymentModal = openPaymentModal;
+        window.closePaymentModal = closePaymentModal;
+        window.updateModalAmount = updateModalAmount;
+        window.submitPayment = submitPayment;
+        window.openStudentModal = openStudentModal;
+        window.closeStudentModal = closeStudentModal;
+        window.submitNewStudent = submitNewStudent;
+        window.sendAdminChat = sendAdminChat;
+        window.sendStudentChat = sendStudentChat;
+        window.triggerToast = triggerToast;
+        window.syncAllPortals = syncAllPortals;
+
+        // Initialize on load safely
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => {
+                renderAllViews();
+                openAuthModal();
+            });
+        } else {
             renderAllViews();
             openAuthModal();
-        });
+        }
     </script>
 </body>
 </html>
