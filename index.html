@@ -1,0 +1,3380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BROMAA - Brucelee Raj Online Martial Arts Academy</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=Cinzel:wght@700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Supabase JS CDN Library -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            --deep-navy: #0F172A;
+            --slate-blue: #334155;
+            --royal-blue: #2563EB;
+            --royal-blue-hover: #1D4ED8;
+            --crimson-primary: #990000;
+            --crimson-dark: #7F1D1D;
+            --bg-light: #F8FAFC;
+            --card-white: #FFFFFF;
+            --secondary-bg: #F1F5F9;
+            --text-navy: #0F172A;
+            --text-slate: #64748B;
+            --text-muted: #94A3B8;
+            --border-light: #E2E8F0;
+            --active-nav-bg: #EFF6FF;
+            --status-success: #16A34A;
+            --status-success-bg: #DCFCE7;
+            --status-success-border: #86EFAC;
+            --status-warning: #D97706;
+            --status-warning-bg: #FEF3C7;
+            --status-warning-border: #FCD34D;
+            --status-error: #DC2626;
+            --status-error-bg: #FEE2E2;
+            --status-error-border: #FCA5A5;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-navy);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* ---------------- APP SHELL & NAVIGATION DRAWER ---------------- */
+        .sidebar {
+            width: 290px;
+            background: var(--card-white);
+            border-right: 1px solid var(--border-light);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            overflow-y: auto;
+            z-index: 50;
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sidebar-header {
+            padding: 16px;
+            background: var(--secondary-bg);
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .academy-profile-badge {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            background: var(--card-white);
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+        }
+
+        .broma-crest {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #2563EB 0%, #0F172A 100%);
+            border: 2px solid var(--royal-blue);
+            color: white;
+            font-family: 'Cinzel', serif;
+            font-weight: 900;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+            flex-shrink: 0;
+        }
+
+        .header-title-box h3 {
+            font-family: 'Cinzel', serif;
+            font-size: 12.5px;
+            font-weight: 900;
+            color: var(--text-navy);
+            letter-spacing: 0.5px;
+            line-height: 1.2;
+        }
+
+        .header-title-box p {
+            font-size: 11px;
+            color: var(--text-slate);
+            font-weight: 600;
+        }
+
+        /* Role Switcher Matrix */
+        .role-switch-container {
+            padding: 12px 14px;
+            background: var(--card-white);
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .role-switch-label {
+            font-size: 10px;
+            font-weight: 800;
+            color: var(--text-muted);
+            letter-spacing: 0.8px;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+
+        .role-buttons-row {
+            display: flex;
+            gap: 6px;
+            background: var(--secondary-bg);
+            padding: 4px;
+            border-radius: 10px;
+            border: 1px solid var(--border-light);
+        }
+
+        .role-btn {
+            flex: 1;
+            padding: 7px 4px;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 700;
+            border-radius: 8px;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            color: var(--text-slate);
+            transition: all 0.2s ease;
+        }
+
+        .role-btn.active {
+            background: var(--deep-navy);
+            color: white;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+        }
+
+        /* Drawer Nav Sections */
+        .drawer-nav-group {
+            padding: 8px 0;
+        }
+
+        .drawer-section-title {
+            padding: 10px 20px 4px;
+            font-size: 10px;
+            font-weight: 800;
+            color: var(--text-muted);
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 9px 16px;
+            margin: 2px 10px;
+            border-radius: 10px;
+            color: var(--text-slate);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            text-decoration: none;
+        }
+
+        .nav-item:hover {
+            background: var(--secondary-bg);
+            color: var(--text-navy);
+        }
+
+        .nav-item.active {
+            background: var(--active-nav-bg);
+            color: var(--royal-blue);
+            font-weight: 700;
+            box-shadow: inset 3px 0 0 var(--royal-blue);
+        }
+
+        .nav-icon {
+            font-size: 16px;
+            width: 22px;
+            text-align: center;
+        }
+
+        /* ---------------- MAIN VIEW CONTAINER ---------------- */
+        .main-workspace {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: var(--bg-light);
+            position: relative;
+        }
+
+        /* Top App Bar */
+        .top-app-bar {
+            background: var(--card-white);
+            border-bottom: 1px solid var(--border-light);
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 20;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        }
+
+        .app-bar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .menu-toggle-btn {
+            display: none;
+            background: transparent;
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .app-bar-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text-navy);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .portal-indicator-badge {
+            background: #EFF6FF;
+            color: var(--royal-blue);
+            border: 1px solid #BFDBFE;
+            font-size: 10.5px;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .app-bar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-chip {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--secondary-bg);
+            padding: 5px 12px 5px 6px;
+            border-radius: 30px;
+            border: 1px solid var(--border-light);
+        }
+
+        .user-avatar-round {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--royal-blue);
+            color: white;
+            font-weight: 800;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .user-meta-col {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+        }
+
+        .user-name-txt {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--text-navy);
+            line-height: 1.2;
+        }
+
+        .user-role-txt {
+            font-size: 10px;
+            color: var(--text-slate);
+            font-weight: 600;
+        }
+
+        /* Content Area */
+        .workspace-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+        }
+
+        .tab-view-container {
+            display: none;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 1350px;
+            margin: 0 auto;
+            animation: fadeIn 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .tab-view-container.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ---------------- UI COMPONENTS & CARDS ---------------- */
+        .m3-surface {
+            background: var(--card-white);
+            border-radius: 16px;
+            border: 1px solid var(--border-light);
+            box-shadow: 0 1px 4px rgba(0,0,0,0.02);
+            padding: 20px;
+        }
+
+        .surface-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .surface-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--text-navy);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: 0.2px;
+        }
+
+        /* KPI Metric Cards Strip */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        .kpi-card {
+            background: var(--card-white);
+            border-radius: 14px;
+            padding: 16px 18px;
+            border: 1px solid var(--border-light);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .kpi-card.success {
+            background: #F0FDF4;
+            border-color: var(--status-success-border);
+        }
+        .kpi-card.success .kpi-val { color: var(--status-success); }
+
+        .kpi-card.warning {
+            background: #FFFBEB;
+            border-color: var(--status-warning-border);
+        }
+        .kpi-card.warning .kpi-val { color: var(--status-warning); }
+
+        .kpi-card.error {
+            background: #FEF2F2;
+            border-color: var(--status-error-border);
+        }
+        .kpi-card.error .kpi-val { color: var(--status-error); }
+
+        .kpi-lbl {
+            font-size: 10.5px;
+            font-weight: 800;
+            color: var(--text-slate);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .kpi-val {
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--text-navy);
+            line-height: 1.1;
+        }
+
+        .kpi-sub {
+            font-size: 11px;
+            color: var(--text-slate);
+            font-weight: 600;
+        }
+
+        /* Info Banners */
+        .guidance-banner {
+            background: #EFF6FF;
+            border: 1px solid #BFDBFE;
+            border-radius: 14px;
+            padding: 16px 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .guidance-icon-box {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: var(--royal-blue);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .guidance-text h4 {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text-navy);
+        }
+
+        .guidance-text p {
+            font-size: 12px;
+            color: #1E3A8A;
+            margin-top: 2px;
+            line-height: 1.4;
+        }
+
+        /* Month Scroller Ribbon */
+        .month-scroller {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .month-tab-pill {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 11.5px;
+            font-weight: 700;
+            border: 1px solid var(--border-light);
+            background: var(--secondary-bg);
+            color: var(--text-slate);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.15s ease;
+        }
+
+        .month-tab-pill:hover {
+            border-color: #CBD5E1;
+            color: var(--text-navy);
+        }
+
+        .month-tab-pill.active {
+            background: var(--royal-blue);
+            color: white;
+            border-color: var(--royal-blue);
+            box-shadow: 0 2px 8px rgba(37,99,235,0.3);
+        }
+
+        /* Data Tables */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        th {
+            background: var(--secondary-bg);
+            color: var(--text-navy);
+            font-weight: 700;
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border-light);
+            white-space: nowrap;
+            font-size: 11.5px;
+            letter-spacing: 0.3px;
+        }
+
+        td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border-light);
+            color: var(--text-navy);
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: #F8FAFC;
+        }
+
+        /* Badges & Tags */
+        .status-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .status-chip.success {
+            background: var(--status-success-bg);
+            color: #14532D;
+            border: 1px solid var(--status-success-border);
+        }
+
+        .status-chip.warning {
+            background: var(--status-warning-bg);
+            color: #78350F;
+            border: 1px solid var(--status-warning-border);
+        }
+
+        .status-chip.error {
+            background: var(--status-error-bg);
+            color: #7F1D1D;
+            border: 1px solid var(--status-error-border);
+        }
+
+        .belt-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            border: 1px solid #CBD5E1;
+            background: #FFFFFF;
+        }
+
+        .belt-dot-icon {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        /* Buttons */
+        .btn-fill-primary {
+            background: var(--royal-blue);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-fill-primary:hover {
+            background: var(--royal-blue-hover);
+        }
+
+        .btn-outline-neutral {
+            background: white;
+            color: var(--text-navy);
+            border: 1px solid var(--border-light);
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-outline-neutral:hover {
+            background: var(--secondary-bg);
+            border-color: #CBD5E1;
+        }
+
+        /* Card Grid Layouts */
+        .card-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 16px;
+        }
+
+        .sub-card-box {
+            background: var(--card-white);
+            border: 1px solid var(--border-light);
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .sub-card-box:hover {
+            border-color: #CBD5E1;
+        }
+
+        /* Modal Dialog */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-card {
+            background: white;
+            border-radius: 16px;
+            max-width: 500px;
+            width: 100%;
+            padding: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group label {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--text-navy);
+        }
+
+        .form-input {
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-light);
+            font-size: 13px;
+            outline: none;
+            background: #F8FAFC;
+        }
+
+        .form-input:focus {
+            border-color: var(--royal-blue);
+            background: white;
+        }
+
+        /* Toast SnackBar */
+        .toast-snack {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--deep-navy);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            display: none;
+            align-items: center;
+            gap: 10px;
+            z-index: 1000;
+        }
+
+        @media (max-width: 960px) {
+            body { flex-direction: column; }
+            .sidebar {
+                position: fixed;
+                top: 0;
+                bottom: 0;
+                left: 0;
+                width: 280px;
+                transform: translateX(-100%);
+            }
+            .sidebar.open { transform: translateX(0); }
+            .menu-toggle-btn { display: block; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ---------------- NAVIGATION DRAWER (SYNCED WITH COMPOSE) ---------------- -->
+    <aside class="sidebar" id="app-sidebar">
+        <div class="sidebar-header">
+            <div class="academy-profile-badge">
+                <div class="broma-crest">B</div>
+                <div class="header-title-box">
+                    <h3 id="sidebar-header-title">ADMIN CONTROL</h3>
+                    <p id="sidebar-user-name">Shihan Brucelee Raj</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Role Selector Switcher -->
+        <div class="role-switch-container">
+            <div class="role-switch-label">SELECT PORTAL (3-IN-1)</div>
+            <div class="role-buttons-row">
+                <button class="role-btn active" onclick="setRole('admin', this)">🛡️ Admin</button>
+                <button class="role-btn" onclick="setRole('coach', this)">🥋 Coach</button>
+                <button class="role-btn" onclick="setRole('student', this)">🏅 Student</button>
+            </div>
+        </div>
+
+        <!-- 1. ADMIN MENU SECTION -->
+        <div id="menu-admin" class="drawer-nav-group">
+            <div class="drawer-section-title">ADMINISTRATION</div>
+            <a class="nav-item active" onclick="showTab('admin-dashboard', this)"><span class="nav-icon">🏠</span> Dashboard</a>
+            <a class="nav-item" onclick="showTab('admin-fees-programs', this)"><span class="nav-icon">💰</span> Fees & Programs</a>
+            <a class="nav-item" onclick="showTab('admin-students', this)"><span class="nav-icon">👨🎓</span> Student Centre</a>
+            <a class="nav-item" onclick="showTab('admin-coaches', this)"><span class="nav-icon">👨🏫</span> Coach Centre</a>
+            <a class="nav-item" onclick="showTab('admin-batches', this)"><span class="nav-icon">👥</span> Batch Centre</a>
+            <a class="nav-item" onclick="showTab('admin-tournaments', this)"><span class="nav-icon">🏆</span> Tournament Details</a>
+            <a class="nav-item" onclick="showTab('admin-leadership', this)"><span class="nav-icon">🏛️</span> Officials & Hierarchy</a>
+            <a class="nav-item" onclick="showTab('admin-chat', this)"><span class="nav-icon">💬</span> Message & Chat Centre</a>
+            <a class="nav-item" onclick="showTab('admin-payments', this)"><span class="nav-icon">💳</span> Payment Verification <span id="admin-badge-pending" class="status-chip warning" style="font-size:10px; margin-left:auto;">2</span></a>
+            <a class="nav-item" onclick="showTab('admin-certificates', this)"><span class="nav-icon">📜</span> Certificate Centre</a>
+            <a class="nav-item" onclick="showTab('admin-achievements', this)"><span class="nav-icon">🌟</span> Student Achievements</a>
+            <a class="nav-item" onclick="showTab('admin-calendar', this)"><span class="nav-icon">📅</span> Calendar Centre</a>
+            <a class="nav-item" onclick="showTab('admin-announcements', this)"><span class="nav-icon">📢</span> Announcement Centre</a>
+            <a class="nav-item" onclick="showTab('admin-database', this)"><span class="nav-icon">🗄️</span> Database & SQL Schema</a>
+            <a class="nav-item" onclick="showTab('admin-time-perms', this)"><span class="nav-icon">⏰</span> Special Time Perms</a>
+            <a class="nav-item" onclick="showTab('admin-analytics', this)"><span class="nav-icon">📊</span> Attendance Analytics</a>
+            <a class="nav-item" onclick="showTab('admin-contact', this)"><span class="nav-icon">📍</span> Contact Settings</a>
+            <a class="nav-item" onclick="showTab('admin-settings', this)"><span class="nav-icon">⚙️</span> Payment & UPI Settings</a>
+            <a class="nav-item" onclick="showTab('admin-rules', this)"><span class="nav-icon">📜</span> Dojo Rules & Standards</a>
+            <a class="nav-item" onclick="openAuthModal()"><span class="nav-icon">🔐</span> User Auth & Switch Account</a>
+        </div>
+
+        <!-- 2. COACH MENU SECTION -->
+        <div id="menu-coach" class="drawer-nav-group" style="display: none;">
+            <div class="drawer-section-title">COACH PORTAL</div>
+            <a class="nav-item" onclick="showTab('coach-dashboard', this)"><span class="nav-icon">🏠</span> Dashboard</a>
+            <a class="nav-item" onclick="showTab('coach-profile', this)"><span class="nav-icon">👤</span> Coach Profile</a>
+            <a class="nav-item" onclick="showTab('coach-batches', this)"><span class="nav-icon">👥</span> My Batches</a>
+            <a class="nav-item" onclick="showTab('coach-attendance', this)"><span class="nav-icon">✅</span> Take Attendance</a>
+            <a class="nav-item" onclick="showTab('coach-availability', this)"><span class="nav-icon">🗓️</span> My Availability & Schedule</a>
+            <a class="nav-item" onclick="showTab('coach-tournaments', this)"><span class="nav-icon">🏆</span> Tournaments</a>
+            <a class="nav-item" onclick="showTab('coach-chat', this)"><span class="nav-icon">💬</span> Chat with Admin</a>
+            <a class="nav-item" onclick="showTab('coach-requests', this)"><span class="nav-icon">📩</span> Student Requests</a>
+            <a class="nav-item" onclick="openAuthModal()"><span class="nav-icon">🔐</span> User Auth & Switch Account</a>
+        </div>
+
+        <!-- 3. STUDENT MENU SECTION -->
+        <div id="menu-student" class="drawer-nav-group" style="display: none;">
+            <div class="drawer-section-title">OVERVIEW</div>
+            <a class="nav-item" onclick="showTab('student-dashboard', this)"><span class="nav-icon">🏠</span> Dashboard</a>
+            <a class="nav-item" onclick="showTab('student-profile', this)"><span class="nav-icon">👤</span> My Complete Profile</a>
+            <a class="nav-item" onclick="showTab('student-karate', this)"><span class="nav-icon">🥋</span> My Karate</a>
+            <a class="nav-item" onclick="showTab('student-class', this)"><span class="nav-icon">📅</span> My Batch & Schedule</a>
+            <a class="nav-item" onclick="showTab('student-instructors', this)"><span class="nav-icon">🥋</span> Instructors & Standards</a>
+            
+            <div class="drawer-section-title">ACADEMICS & FEES</div>
+            <a class="nav-item" onclick="showTab('student-attendance', this)"><span class="nav-icon">✅</span> Attendance</a>
+            <a class="nav-item" onclick="showTab('student-fees', this)"><span class="nav-icon">💰</span> Fees & Payments</a>
+            
+            <div class="drawer-section-title">EVENTS & HONORS</div>
+            <a class="nav-item" onclick="showTab('student-tournaments', this)"><span class="nav-icon">🏆</span> Tournaments</a>
+            <a class="nav-item" onclick="showTab('student-certificates', this)"><span class="nav-icon">📜</span> Certificates</a>
+            <a class="nav-item" onclick="showTab('student-achievements', this)"><span class="nav-icon">🌟</span> Achievements</a>
+            <a class="nav-item" onclick="showTab('student-calendar', this)"><span class="nav-icon">📅</span> Calendar</a>
+            <a class="nav-item" onclick="showTab('student-announcements', this)"><span class="nav-icon">📢</span> Announcements</a>
+            <a class="nav-item" onclick="showTab('student-chat', this)"><span class="nav-icon">💬</span> Chat with Admin</a>
+            
+            <div class="drawer-section-title">ACCOUNT & AUTH</div>
+            <a class="nav-item" onclick="openAuthModal()"><span class="nav-icon">👨‍👩‍👧</span> Family Switcher / Login</a>
+            <a class="nav-item" onclick="showTab('student-settings', this)"><span class="nav-icon">⚙️</span> Settings & Privacy</a>
+            <a class="nav-item" onclick="showTab('student-contact', this)"><span class="nav-icon">📞</span> Contact Academy</a>
+        </div>
+
+        <div style="margin-top: auto; padding: 14px 16px; border-top: 1px solid var(--border-light); font-size: 11px; color: var(--text-muted); text-align: center;">
+            Google AI Studio • Live Data Sync Active
+        </div>
+    </aside>
+
+    <!-- ---------------- MAIN WORKSPACE ---------------- -->
+    <main class="main-workspace">
+        <!-- Top App Bar -->
+        <header class="top-app-bar">
+            <div class="app-bar-left">
+                <button class="menu-toggle-btn" onclick="toggleSidebar()">☰</button>
+                <h1 class="app-bar-title">
+                    <span id="page-header-text">Admin Dashboard</span>
+                </h1>
+                <span class="portal-indicator-badge" id="portal-badge-text">ADMIN PORTAL</span>
+            </div>
+
+            <div class="app-bar-right">
+                <button class="btn-outline-neutral" onclick="openAuthModal()">🔐 Sign In / Auth</button>
+                <button class="btn-outline-neutral" onclick="syncAllPortals()">🔄 Sync</button>
+                <div class="user-chip" onclick="openAuthModal()" style="cursor: pointer;" title="Click to view User Auth / Switch profile">
+                    <div class="user-avatar-round" id="user-avatar-letter">A</div>
+                    <div class="user-meta-col">
+                        <span class="user-name-txt" id="top-user-name">Grandmaster Shihan Brucelee Raj</span>
+                        <span class="user-role-txt" id="top-user-role">Head Administrator & 8th Dan</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dynamic Content Body -->
+        <div class="workspace-scroll">
+
+            <!-- ============================== 1. ADMIN VIEWS ============================== -->
+
+            <!-- 1.1 ADMIN DASHBOARD -->
+            <div id="admin-dashboard" class="tab-view-container active">
+                <div class="guidance-banner">
+                    <div class="guidance-icon-box">🛡️</div>
+                    <div class="guidance-text">
+                        <h4>BROMA ACADEMY ADMINISTRATION COMMAND CENTER</h4>
+                        <p>Real-time dojo operations, 12 active regular trainees, 6 training batches, and fee collection summaries.</p>
+                    </div>
+                </div>
+
+                <div class="kpi-row">
+                    <div class="kpi-card">
+                        <span class="kpi-lbl">TOTAL TRAINEES</span>
+                        <span class="kpi-val" id="dash-trainees-count">12</span>
+                        <span class="kpi-sub">Across 6 Batches</span>
+                    </div>
+                    <div class="kpi-card success">
+                        <span class="kpi-lbl">MONTHLY REVENUE (AUG)</span>
+                        <span class="kpi-val" id="dash-revenue-val">₹20,000</span>
+                        <span class="kpi-sub" id="dash-rev-sub">83.3% Collected</span>
+                    </div>
+                    <div class="kpi-card warning">
+                        <span class="kpi-lbl">PENDING VERIFICATION</span>
+                        <span class="kpi-val" id="dash-pending-val">2</span>
+                        <span class="kpi-sub">Awaiting Admin Approval</span>
+                    </div>
+                    <div class="kpi-card">
+                        <span class="kpi-lbl">AVERAGE ATTENDANCE</span>
+                        <span class="kpi-val">94.2%</span>
+                        <span class="kpi-sub">Biometric & Coach Verified</span>
+                    </div>
+                </div>
+
+                <!-- Quick Action Bar -->
+                <div class="m3-surface">
+                    <div class="surface-header-row">
+                        <span class="surface-title">⚡ QUICK ACTIONS</span>
+                    </div>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <button class="btn-fill-primary" onclick="showTab('admin-fees-programs')">💰 Open Monthly Fees Register</button>
+                        <button class="btn-outline-neutral" onclick="showTab('admin-students')">👥 Student Centre</button>
+                        <button class="btn-outline-neutral" onclick="showTab('admin-payments')">💳 Payment Verification (<span id="btn-count-pay">2</span>)</button>
+                        <button class="btn-outline-neutral" onclick="showTab('admin-announcements')">📢 Broadcast Urgent Notice</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1.2 ADMIN FEES & PROGRAMS -->
+            <div id="admin-fees-programs" class="tab-view-container">
+                <div class="guidance-banner">
+                    <div class="guidance-icon-box">📋</div>
+                    <div class="guidance-text">
+                        <h4>REGULAR TRAINING MONTHLY FEES REGISTER (₹2,000 / Month)</h4>
+                        <p>Covers all 4 core disciplines: Karate-Do, Physical Fitness & Conditioning, Practical Self Defence, and Traditional Weapons (Bo & Nunchaku).</p>
+                    </div>
+                </div>
+
+                <!-- KPI Strip -->
+                <div class="kpi-row">
+                    <div class="kpi-card">
+                        <span class="kpi-lbl">TOTAL REGULAR TRAINEES</span>
+                        <span class="kpi-val">12</span>
+                        <span class="kpi-sub">Academy Enrolled</span>
+                    </div>
+                    <div class="kpi-card success">
+                        <span class="kpi-lbl" id="admin-paid-lbl">AUG 2026 COLLECTED</span>
+                        <span class="kpi-val" id="admin-paid-val">₹20,000</span>
+                        <span class="kpi-sub" id="admin-paid-sub">10 Paid</span>
+                    </div>
+                    <div class="kpi-card error">
+                        <span class="kpi-lbl" id="admin-due-lbl">AUG 2026 PENDING</span>
+                        <span class="kpi-val" id="admin-due-val">₹4,000</span>
+                        <span class="kpi-sub" id="admin-due-sub">2 Due</span>
+                    </div>
+                </div>
+
+                <!-- 12-Month Selector Ribbon -->
+                <div class="m3-surface">
+                    <div class="surface-header-row">
+                        <span class="surface-title">📅 ACADEMIC YEAR 2026 MONTH SELECTOR</span>
+                        <span style="font-size: 12px; font-weight: 700; color: var(--royal-blue);" id="active-month-text">Selected: August 2026</span>
+                    </div>
+                    <div class="month-scroller">
+                        <div class="month-tab-pill" onclick="changeMonth('Jan', this)">Jan 2026</div>
+                        <div class="month-tab-pill" onclick="changeMonth('Feb', this)">Feb 2026</div>
+                        <div class="month-tab-pill" onclick="changeMonth('Mar', this)">Mar 2026</div>
+                        <div class="month-tab-pill" onclick="changeMonth('Apr', this)">Apr 2026</div>
+                        <div class="month-tab-pill" onclick="changeMonth('May', this)">May 2026</div>
+                        <div class="month-tab-pill" onclick="changeMonth('Jun', this)">Jun 2026</div>
+                        <div class="month-tab-pill" onclick="changeMonth('Jul', this)">Jul 2026</div>
+                        <div class="month-tab-pill active" onclick="changeMonth('Aug', this)">Aug 2026 (Active)</div>
+                        <div class="month-tab-pill" onclick="changeMonth('Sep', this)">Sep 2026</div>
+                        <div class="month-tab-pill" onclick="changeMonth('Oct', this)">Oct 2026</div>
+                        <div class="month-tab-pill" onclick="changeMonth('Nov', this)">Nov 2026</div>
+                        <div class="month-tab-pill" onclick="changeMonth('Dec', this)">Dec 2026</div>
+                    </div>
+                </div>
+
+                <!-- Student Matrix Table -->
+                <div class="m3-surface">
+                    <div class="surface-header-row">
+                        <span class="surface-title">👥 STUDENT 12-MONTH FEE LEDGER & REGISTRATION STATUS</span>
+                        <button class="btn-fill-primary" onclick="triggerToast('✓ Receipt PDF Ledger Exported')">📥 Export Ledger PDF</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table id="admin-fee-table">
+                            <thead>
+                                <tr>
+                                    <th>STUDENT / ID</th>
+                                    <th>CURRENT BELT</th>
+                                    <th>ADMISSION (₹1,000)</th>
+                                    <th>GI UNIFORM (₹1,500)</th>
+                                    <th>MONTH STATUS</th>
+                                    <th>ACTION</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-fee-tbody">
+                                <!-- Dynamic Rendered by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 3 Special Camps Section -->
+                <div class="m3-surface">
+                    <div class="surface-header-row">
+                        <span class="surface-title">🥋 SPECIAL TRAINING CAMPS & INTENSIVE COURSES</span>
+                    </div>
+                    <div class="card-grid-3">
+                        <div class="sub-card-box">
+                            <span class="status-chip warning">1-DAY INTENSIVE</span>
+                            <h3 style="font-size: 16px; font-weight: 800;">1-Day Special Karate Camp</h3>
+                            <div style="font-size: 22px; font-weight: 900; color: var(--royal-blue);">₹4,999</div>
+                            <p style="font-size: 12.5px; color: var(--text-slate);">6 Hours intensive camp with 3 split sessions:</p>
+                            <div style="background: var(--secondary-bg); padding: 8px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 600;">
+                                • Morning: 6:00 – 8:00 AM<br>
+                                • Afternoon: 11:00 AM – 1:00 PM<br>
+                                • Evening: 6:00 – 8:00 PM
+                            </div>
+                        </div>
+
+                        <div class="sub-card-box">
+                            <span class="status-chip warning">3-DAYS BOOTCAMP</span>
+                            <h3 style="font-size: 16px; font-weight: 800;">3-Days Special Karate Camp</h3>
+                            <div style="font-size: 22px; font-weight: 900; color: var(--royal-blue);">₹9,999</div>
+                            <p style="font-size: 12.5px; color: var(--text-slate);">4 Hours/Day (12 Hours Total) in 2 split sessions:</p>
+                            <div style="background: var(--secondary-bg); padding: 8px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 600;">
+                                • Morning: 6:00 – 8:00 AM<br>
+                                • Evening: 6:00 – 8:00 PM
+                            </div>
+                        </div>
+
+                        <div class="sub-card-box">
+                            <span class="status-chip success">1-WEEK MASTERCLASS</span>
+                            <h3 style="font-size: 16px; font-weight: 800;">1-Week Special Karate Camp</h3>
+                            <div style="font-size: 22px; font-weight: 900; color: var(--royal-blue);">₹14,999</div>
+                            <p style="font-size: 12.5px; color: var(--text-slate);">4 Hours/Day (28 Hours Total) in 2 split sessions:</p>
+                            <div style="background: var(--secondary-bg); padding: 8px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 600;">
+                                • Morning: 6:00 – 8:00 AM<br>
+                                • Evening: 6:00 – 8:00 PM
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1.3 ADMIN STUDENT CENTRE -->
+            <div id="admin-students" class="tab-view-container">
+                <div class="m3-surface">
+                    <div class="surface-header-row">
+                        <span class="surface-title">👨🎓 STUDENT DIRECTORY & PROFILE MANAGEMENT</span>
+                        <button class="btn-fill-primary" onclick="openStudentModal()">+ Register New Student</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr><th>ID</th><th>STUDENT NAME</th><th>BELT RANK</th><th>ASSIGNED BATCH</th><th>PHONE</th><th>STATUS</th><th>ACTIONS</th></tr>
+                            </thead>
+                            <tbody id="admin-student-list-tbody">
+                                <!-- Dynamic Rendered -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1.4 ADMIN COACH CENTRE -->
+            <div id="admin-coaches" class="tab-view-container">
+                <div class="m3-surface">
+                    <div class="surface-header-row">
+                        <span class="surface-title">👨🏫 INSTRUCTORS & COACH ROSTER</span>
+                    </div>
+                    <div class="card-grid-3">
+                        <div class="sub-card-box">
+                            <h4>Grandmaster Shihan Brucelee Raj</h4>
+                            <p style="font-size:12px; color:var(--royal-blue); font-weight:700;">Head of Academy & 8th Dan Black Belt</p>
+                            <p style="font-size:12px; color:var(--text-slate);">Specialist in Master Katas & Weapon Kobudo</p>
+                        </div>
+                        <div class="sub-card-box">
+                            <h4>Renshi V. Surya</h4>
+                            <p style="font-size:12px; color:var(--royal-blue); font-weight:700;">Chief Technical Director & 5th Dan</p>
+                            <p style="font-size:12px; color:var(--text-slate);">Assigned: Morning General Karate (6-8 AM)</p>
+                        </div>
+                        <div class="sub-card-box">
+                            <h4>Sensei Rajesh</h4>
+                            <p style="font-size:12px; color:var(--royal-blue); font-weight:700;">Senior Instructor & 3rd Dan</p>
+                            <p style="font-size:12px; color:var(--text-slate);">Assigned: Junior Cadets (5-6 PM)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1.5 ADMIN BATCH CENTRE -->
+            <div id="admin-batches" class="tab-view-container">
+                <div class="m3-surface">
+                    <div class="surface-header-row">
+                        <span class="surface-title">👥 6 REGULAR TRAINING BATCHES</span>
+                    </div>
+                    <div class="card-grid-3">
+                        <div class="sub-card-box">
+                            <h4>Batch 1: Morning General Karate</h4>
+                            <p style="font-size:12.5px; color:var(--text-slate);">06:00 AM – 08:00 AM • Mon to Sat</p>
+                            <span class="status-chip success">Coach: Renshi V. Surya</span>
+                        </div>
+                        <div class="sub-card-box">
+                            <h4>Batch 2: Evening Junior Cadets</h4>
+                            <p style="font-size:12.5px; color:var(--text-slate);">05:00 PM – 06:00 PM • Mon to Sat</p>
+                            <span class="status-chip success">Coach: Sensei Rajesh</span>
+                        </div>
+                        <div class="sub-card-box">
+                            <h4>Batch 3: Evening Advanced & Dan</h4>
+                            <p style="font-size:12.5px; color:var(--text-slate);">06:00 PM – 08:00 PM • Mon to Sat</p>
+                            <span class="status-chip success">Grandmaster Brucelee Raj</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1.6 ADMIN TOURNAMENTS -->
+            <div id="admin-tournaments" class="tab-view-container">
+                <div class="m3-surface">
+                    <div class="surface-header-row">
+                        <span class="surface-title">🏆 TOURNAMENTS & CHAMPIONSHIPS</span>
+                        <button class="btn-fill-primary" onclick="triggerToast('✓ Tournament created')">+ Add Tournament</button>
+                    </div>
+                    <div class="sub-card-box">
+                        <h3>National Shito-Ryu Karate Championship 2026</h3>
+                        <p style="font-size:13px; color:var(--text-slate);">Date: October 15-18, 2026 • New Delhi Indoor Stadium</p>
+                        <p style="font-size:12.5px; color:var(--royal-blue); font-weight:700;">Categories: Individual Kata, Team Kata, Kumite</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1.7 ADMIN LEADERSHIP & HIERARCHY -->
+            <div id="admin-leadership" class="tab-view-container">
+                <div class="m3-surface">
+                    <div class="surface-header-row">
+                        <span class="surface-title">🏛️ ACADEMY OFFICIALS & HIERARCHY</span>
+                    </div>
+                    <div class="card-grid-3">
+                        <div class="sub-card-box">
+                            <h3>🥋 Grandmaster Shihan Brucelee Raj</h3>
+                            <p style="color:var(--royal-blue); font-weight:700;">Founder & 8th Dan Black Belt</p>
+                            <p style="font-size:12px; color:var(--text-slate);">President, International Martial Arts Council</p>
+                        </div>
+                        <div class="sub-card-box">
+                            <h3>🥋 Renshi V. Surya</h3>
+                            <p style="color:var(--royal-blue); font-weight:700;">Vice President & 5th Dan</p>
+                            <p style="font-size:12px; color:var(--text-slate);">Technical Director & National Referee</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1.8 ADMIN CHAT -->
+            <div id="admin-chat" class="tab-view-container">
+                <div class="m3-surface">
+                    <div class="surface-header-row">
+                        <span class="surface-title">💬 MESSAGE & CHAT CENTRE</span>
+                    </div>
+                    <div id="admin-chat-messages" style="display:flex; flex-direction:column; gap:10px; max-height:350px; overflow-y:auto; margin-bottom:12px;">
+                        <div style="background:var(--secondary-bg); padding:12px; border-radius:10px;">
+                            <strong>Arun Kumar (ST-001):</strong> Sensei, I have registered for the 1-Day Camp on Sunday.
+                        </div>
+                        <div style="background:#EFF6FF; border:1px solid #BFDBFE; padding:12px; border-radius:10px; align-self:flex-end;">
+                            <strong>Shihan Brucelee Raj:</strong> Excellent Arun. Ensure your protective gear is packed.
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:10px;">
+                        <input id="admin-chat-input" type="text" placeholder="Type reply as Administrator..." class="form-input" style="flex:1;">
+                        <button class="btn-fill-primary" onclick="sendAdminChat()">Send Message</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1.9 ADMIN PAYMENT VERIFICATION QUEUE -->
+            <div id="admin-payments" class="tab-view-container">
+                <div class="guidance-banner">
+                    <div class="guidance-icon-box">💳</div>
+                    <div class="guidance-text">
+                        <h4>UPI & BANK PAYMENT VERIFICATION QUEUE</h4>
+                        <p>Approve student submitted transaction reference IDs. Approved transactions automatically mark student fees as PAID.</p>
+                    </div>
+                </div>
+
+                <div class="m3-surface">
+                    <div class="surface-header-row">
+                        <span class="surface-title">⏳ PENDING VERIFICATION TRANSACTIONS</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>STUDENT</th>
+                                    <th>FEE CATEGORY</th>
+                                    <th>AMOUNT</th>
+                                    <th>TRANSACTION UTR / REF</th>
+                                    <th>PAY DATE</th>
+                                    <th>ACTION</th>
+                                </tr>
+                            </thead>
+                            <tbody id="payment-verification-tbody">
+                                <!-- Dynamic Rendered -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1.10 ADMIN CERTIFICATES -->
+            <div id="admin-certificates" class="tab-view-container">
+                <div class="m3-surface">
+                    <div class="surface-header-row">
+                        <span class="surface-title">📜 CERTIFICATE ISSUANCE & VERIFICATION</span>
+                        <button class="btn-fill-primary" onclick="triggerToast('✓ Certificate Issued')">+ Issue Certificate</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead><tr><th>ID</th><th>STUDENT</th><th>CERTIFICATE TYPE</th><th>ISSUE DATE</th><th>STATUS</th></tr></thead>
+                            <tbody>
+                                <tr><td>CERT-2026-881</td><td>Arun Kumar</td><td>Brown Belt (3rd Kyu)</td><td>15 Jul 2026</td><td><span class="status-chip success">Verified</span></td></tr>
+                                <tr><td>CERT-2026-724</td><td>Priya Sharma</td><td>Blue Belt (5th Kyu)</td><td>10 Jun 2026</td><td><span class="status-chip success">Verified</span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1.11 ADMIN ACHIEVEMENTS -->
+            <div id="admin-achievements" class="tab-view-container">
+                <div class="m3-surface">
+                    <div class="surface-header-row">
+                        <span class="surface-title">🌟 STUDENT ACHIEVEMENTS & MEDAL TALLY</span>
+                    </div>
+                    <div class="card-grid-3">
+                        <div class="sub-card-box">
+                            <h4>🥇 Arun Kumar</h4>
+                            <p style="font-weight:700; color:var(--royal-blue);">Gold Medal - National Kata 2025</p>
+                            <p style="font-size:12px; color:var(--text-slate);">Awarded best technique in Junior Division</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1.12 ADMIN CALENDAR -->
+            <div id="admin-calendar" class="tab-view-container">
+                <div class="m3-surface">
+                    <div class="surface-header-row">
+                        <span class="surface-title">📅 ACADEMY CALENDAR & EVENT SCHEDULE</span>
+                    </div>
+                    <div class="sub-card-box">
+                        <h3>🗓️ August 2026 Events</h3>
+                        <p>• Aug 15: Independence Day Special Karate Display & Belt Grading</p>
+                        <p>• Aug 28: 1-Day Intensive Kumite Workshop with Shihan</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1.13 ADMIN ANNOUNCEMENTS -->
+            <div id="admin-announcements" class="tab-view-container">
+                <div class="m3-surface">
+                    <div class="surface-header-row">
+                        <span class="surface-title">📢 ANNOUNCEMENT BROADCAST CENTRE</span>
+                        <button class="btn-fill-primary" onclick="triggerToast('✓ Announcement Broadcasted')">+ Broadcast Notice</button>
+                    </div>
+                    <div class="sub-card-box">
+                        <span class="status-chip error">URGENT ANNOUNCEMENT</span>
+                        <h4>Annual Belt Grading Examination (Winter 2026)</h4>
+                        <p style="font-size:12.5px; color:var(--text-slate);">All trainees from Yellow to Brown belts must clear their monthly dues and submit examination forms before Sep 10.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1.13B ADMIN DATABASE & SQL SCHEMA EXPLORER -->
+            <div id="admin-database" class="tab-view-container">
+                <div class="guidance-banner">
+                    <div class="guidance-icon-box">🗄️</div>
+                    <div class="guidance-text">
+                        <h4>ROOM DATABASE & SQL SCHEMA ARCHITECTURE INSPECTOR</h4>
+                        <p>Complete schema mirroring Kotlin Room entities (`UserAccountEntity`, `BatchEntity`, `AttendanceRecordEntity`, `FeeItemEntity`, `PaymentRecordEntity`, `CertificateEntity`, `StudentRequestEntity`, `AdminSettingsEntity`).</p>
+                    </div>
+                </div>
+
+                <div class="kpi-row">
+                    <div class="kpi-card"><span class="kpi-lbl">ROOM ENTITIES</span><span class="kpi-val">17 Tables</span><span class="kpi-sub">Fully Normalized SQLite</span></div>
+                    <div class="kpi-card success"><span class="kpi-lbl">TOTAL USERS</span><span class="kpi-val" id="db-kpi-users">12 Active</span><span class="kpi-sub">Students, Coaches, Admins</span></div>
+                    <div class="kpi-card"><span class="kpi-lbl">PAYMENT RECORDS</span><span class="kpi-val" id="db-kpi-payments">18 Records</span><span class="kpi-sub">Indexed by Receipt No</span></div>
+                    <div class="kpi-card warning"><span class="kpi-lbl">PENDING REQUESTS</span><span class="kpi-val" id="db-kpi-requests">2</span><span class="kpi-sub">Belt / Batch / Profile</span></div>
+                </div>
+
+                <!-- Database Entity Schema Selector -->
+                <div class="m3-surface">
+                    <div class="surface-header-row">
+                        <span class="surface-title">📋 SELECT DATABASE TABLE FOR DEEP INSPECTION</span>
+                        <button class="btn-fill-primary" onclick="runSqlSimulator()">▶ Execute SQL Query</button>
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+                        <button class="btn-outline-neutral" style="background:#EFF6FF; border-color:var(--royal-blue); color:var(--royal-blue);" onclick="inspectTable('users')">📄 users (UserAccountEntity)</button>
+                        <button class="btn-outline-neutral" onclick="inspectTable('batches')">📄 batches (BatchEntity)</button>
+                        <button class="btn-outline-neutral" onclick="inspectTable('payment_records')">📄 payment_records (PaymentRecordEntity)</button>
+                        <button class="btn-outline-neutral" onclick="inspectTable('student_requests')">📄 student_requests (StudentRequestEntity)</button>
+                        <button class="btn-outline-neutral" onclick="inspectTable('attendance')">📄 attendance (AttendanceRecordEntity)</button>
+                        <button class="btn-outline-neutral" onclick="inspectTable('certificates')">📄 certificates (CertificateEntity)</button>
+                        <button class="btn-outline-neutral" onclick="inspectTable('training_programs')">📄 training_programs (TrainingProgramEntity)</button>
+                        <button class="btn-outline-neutral" onclick="inspectTable('admin_settings')">📄 admin_settings (AdminSettingsEntity)</button>
+                    </div>
+
+                    <!-- SQL Query Playground Console -->
+                    <div style="background:#0F172A; color:#38BDF8; padding:12px; border-radius:8px; font-family:'JetBrains Mono', monospace; font-size:12px; margin-bottom:12px;">
+                        <div style="display:flex; justify-content:space-between; color:#94A3B8; font-size:11px; margin-bottom:6px;">
+                            <span>SQL Console (Live Room DB In-Memory Engine)</span>
+                            <span style="color:#4ADE80;">● ONLINE</span>
+                        </div>
+                        <input id="sql-query-input" type="text" value="SELECT userId, fullName, currentBelt, batchName, phone, bloodGroup, parentEmail, status FROM users;" style="width:100%; background:transparent; border:none; color:#F8FAFC; font-family:'JetBrains Mono', monospace; font-size:12.5px; outline:none;" />
+                    </div>
+
+                    <!-- Inspected Schema & Data Grid -->
+                    <div class="table-responsive" id="db-table-output-container">
+                        <!-- Dynamic rendered by inspectTable -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1.14 ADMIN TIME PERMISSIONS -->
+            <div id="admin-time-perms" class="tab-view-container">
+                <div class="m3-surface">
+                    <div class="surface-header-row">
+                        <span class="surface-title">⏰ SPECIAL TIME PERMISSIONS</span>
+                    </div>
+                    <p style="font-size:13px; color:var(--text-slate);">Manage special requests from students requesting cross-batch attendance adjustments.</p>
+                </div>
+            </div>
+
+            <!-- 1.15 ADMIN ATTENDANCE ANALYTICS -->
+            <div id="admin-analytics" class="tab-view-container">
+                <div class="m3-surface">
+                    <div class="surface-header-row">
+                        <span class="surface-title">📊 DOJO ATTENDANCE ANALYTICS</span>
+                    </div>
+                    <div class="kpi-row">
+                        <div class="kpi-card success"><span class="kpi-lbl">OVERALL ATTENDANCE</span><span class="kpi-val">94.2%</span></div>
+                        <div class="kpi-card"><span class="kpi-lbl">TOTAL CLASSES HELD</span><span class="kpi-val">124</span></div>
+                        <div class="kpi-card warning"><span class="kpi-lbl">LEAVE REQUESTS</span><span class="kpi-val">4</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1.16 ADMIN CONTACT SETTINGS -->
+            <div id="admin-contact" class="tab-view-container">
+                <div class="m3-surface">
+                    <div class="surface-header-row">
+                        <span class="surface-title">📍 ACADEMY CONTACT & LOCATION SETTINGS</span>
+                    </div>
+                    <div class="form-group"><label>Dojo Main Campus Address</label><input type="text" class="form-input" value="12/4, Main Ring Road, Bangalore, Karnataka - 560038"></div>
+                    <div class="form-group"><label>Support Phone / WhatsApp</label><input type="text" class="form-input" value="+91 98450 12345"></div>
+                    <div class="form-group"><label>Official Email</label><input type="text" class="form-input" value="info@bromaacademy.com"></div>
+                    <button class="btn-fill-primary" style="margin-top:10px;" onclick="triggerToast('✓ Settings Saved')">Save Contact Settings</button>
+                </div>
+            </div>
+
+            <!-- 1.17 ADMIN PAYMENT & UPI SETTINGS -->
+            <div id="admin-settings" class="tab-view-container">
+                <div class="m3-surface">
+                    <div class="surface-header-row">
+                        <span class="surface-title">⚙️ PAYMENT GATEWAY & UPI QR SETTINGS</span>
+                    </div>
+                    <div class="form-group"><label>Academy UPI ID (VPA)</label><input type="text" id="setting-upi-id" class="form-input" value="bromaacademy@upi"></div>
+                    <div class="form-group"><label>Beneficiary Name</label><input type="text" id="setting-upi-name" class="form-input" value="Brucelee Raj Martial Arts Academy"></div>
+                    <div class="form-group"><label>Bank Account Number</label><input type="text" class="form-input" value="50200012345678 (HDFC Bank)"></div>
+                    <div class="form-group"><label>IFSC Code</label><input type="text" class="form-input" value="HDFC0001234"></div>
+                    <button class="btn-fill-primary" style="margin-top:10px;" onclick="triggerToast('✓ UPI Settings Updated')">Update UPI Credentials</button>
+                </div>
+            </div>
+
+            <!-- 1.18 ADMIN DOJO RULES -->
+            <div id="admin-rules" class="tab-view-container">
+                <div class="m3-surface">
+                    <div class="surface-header-row">
+                        <span class="surface-title">📜 DOJO RULES & TRADITIONAL MARTIAL STANDARDS</span>
+                    </div>
+                    <div style="font-size:13px; line-height:1.6; color:var(--text-slate);">
+                        <p>1. Bow with respect (Rei) upon entering and exiting the Dojo tatami.</p>
+                        <p>2. Keep your Karate Gi clean and fingernails/toenails trimmed.</p>
+                        <p>3. Punctuality is paramount; latecomers must kneel at the door until acknowledged by the Sensei.</p>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- ============================== 2. COACH VIEWS ============================== -->
+
+            <!-- 2.1 COACH DASHBOARD -->
+            <div id="coach-dashboard" class="tab-view-container">
+                <div class="guidance-banner">
+                    <div class="guidance-icon-box">🥋</div>
+                    <div class="guidance-text">
+                        <h4>SENSEI INSTRUCTOR DASHBOARD</h4>
+                        <p>Manage assigned batch sessions, record student attendance, and monitor syllabus progression.</p>
+                    </div>
+                </div>
+
+                <div class="kpi-row">
+                    <div class="kpi-card"><span class="kpi-lbl">ASSIGNED BATCHES</span><span class="kpi-val">2</span><span class="kpi-sub">Morning & Evening</span></div>
+                    <div class="kpi-card success"><span class="kpi-lbl">TODAY'S ATTENDANCE</span><span class="kpi-val">100%</span><span class="kpi-sub">All present</span></div>
+                    <div class="kpi-card"><span class="kpi-lbl">ACTIVE TRAINEES</span><span class="kpi-val">8</span><span class="kpi-sub">Under Guidance</span></div>
+                </div>
+            </div>
+
+            <!-- 2.2 COACH PROFILE -->
+            <div id="coach-profile" class="tab-view-container">
+                <div class="m3-surface">
+                    <div class="surface-header-row">
+                        <span class="surface-title">👤 COACH SENSEI PROFILE</span>
+                    </div>
+                    <p><strong>Name:</strong> Renshi V. Surya</p>
+                    <p><strong>Rank:</strong> 5th Dan Black Belt</p>
+                    <p><strong>Designation:</strong> Chief Technical Director</p>
+                </div>
+            </div>
+
+            <!-- 2.3 COACH MY BATCHES -->
+            <div id="coach-batches" class="tab-view-container">
+                <div class="m3-surface">
+                    <div class="surface-header-row">
+                        <span class="surface-title">👥 MY ASSIGNED BATCHES</span>
+                    </div>
+                    <div class="sub-card-box">
+                        <h4>Batch 1: Morning General Karate</h4>
+                        <p>Time: 06:00 AM – 08:00 AM • Mon to Sat</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2.4 COACH TAKE ATTENDANCE -->
+            <div id="coach-attendance" class="tab-view-container">
+                <div class="m3-surface">
+                    <div class="surface-header-row">
+                        <span class="surface-title">✅ BATCH ATTENDANCE REGISTER</span>
+                        <button class="btn-fill-primary" onclick="triggerToast('✓ Batch Attendance Submitted')">Save Attendance</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead><tr><th>STUDENT</th><th>BELT</th><th>STATUS</th></tr></thead>
+                            <tbody>
+                                <tr><td>Arun Kumar</td><td>Brown Belt</td><td><span class="status-chip success">Present</span></td></tr>
+                                <tr><td>Priya Sharma</td><td>Blue Belt</td><td><span class="status-chip success">Present</span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2.5 COACH AVAILABILITY -->
+            <div id="coach-availability" class="tab-view-container">
+                <div class="m3-surface">
+                    <div class="surface-header-row"><span class="surface-title">🗓️ MY AVAILABILITY & TIME SLOTS</span></div>
+                    <p style="font-size:13px; color:var(--text-slate);">Available for personal 1-on-1 Kata training on Sundays 10:00 AM - 1:00 PM.</p>
+                </div>
+            </div>
+
+            <!-- 2.6 COACH TOURNAMENTS -->
+            <div id="coach-tournaments" class="tab-view-container">
+                <div class="m3-surface">
+                    <div class="surface-header-row"><span class="surface-title">🏆 TOURNAMENT SQUAD PREPARATION</span></div>
+                    <p style="font-size:13px; color:var(--text-slate);">Special intensive Kumite drill schedule for upcoming National Championship.</p>
+                </div>
+            </div>
+
+            <!-- 2.7 COACH CHAT -->
+            <div id="coach-chat" class="tab-view-container">
+                <div class="m3-surface">
+                    <div class="surface-header-row"><span class="surface-title">💬 CHAT WITH ADMIN</span></div>
+                    <p style="font-size:13px; color:var(--text-slate);">Direct communication channel with Grandmaster Shihan Brucelee Raj.</p>
+                </div>
+            </div>
+
+            <!-- 2.8 COACH REQUESTS -->
+            <div id="coach-requests" class="tab-view-container">
+                <div class="m3-surface">
+                    <div class="surface-header-row"><span class="surface-title">📩 STUDENT REQUESTS</span></div>
+                    <p style="font-size:13px; color:var(--text-slate);">No pending belt test requests at this time.</p>
+                </div>
+            </div>
+
+
+            <!-- ============================== 3. STUDENT VIEWS ============================== -->
+
+            <!-- 3.1 STUDENT DASHBOARD -->
+            <div id="student-dashboard" class="tab-view-container">
+                <div class="guidance-banner">
+                    <div class="guidance-icon-box">🥋</div>
+                    <div class="guidance-text">
+                        <h4>WELCOME BACK, ARUN KUMAR</h4>
+                        <p>Enrolled in Batch 3 (Evening 6-8 PM) • Brown Belt (3rd Kyu) • Next Goal: Black Belt 1st Dan (Shodan)</p>
+                    </div>
+                </div>
+
+                <div class="kpi-row">
+                    <div class="kpi-card"><span class="kpi-lbl">CURRENT BELT</span><span class="kpi-val" style="color:#78350F;">Brown Belt</span><span class="kpi-sub">3rd Kyu Senior</span></div>
+                    <div class="kpi-card success"><span class="kpi-lbl">ATTENDANCE</span><span class="kpi-val">96.5%</span><span class="kpi-sub">Eligible for Dan Exam</span></div>
+                    <div class="kpi-card"><span class="kpi-lbl">AUG 2026 FEE STATUS</span><span class="kpi-val" id="student-dash-fee-status" style="color:var(--status-success);">PAID</span><span class="kpi-sub">Receipt Generated</span></div>
+                </div>
+
+                <div class="m3-surface">
+                    <div class="surface-header-row"><span class="surface-title">⚡ QUICK ACCESS</span></div>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <button class="btn-fill-primary" onclick="showTab('student-fees')">💰 Pay Fees / View Receipts</button>
+                        <button class="btn-outline-neutral" onclick="showTab('student-karate')">🥋 View Karate Syllabus</button>
+                        <button class="btn-outline-neutral" onclick="showTab('student-chat')">💬 Message Sensei</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3.2 STUDENT PROFILE (COMPLETE IN-DEPTH DOSSIER) -->
+            <div id="student-profile" class="tab-view-container">
+                <!-- Family Multi-Student Switcher Header -->
+                <div class="m3-surface" style="background: linear-gradient(135deg, #EFF6FF 0%, #FFFFFF 100%); border-color: #BFDBFE;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                        <div>
+                            <span style="font-size:11px; font-weight:800; color:var(--royal-blue); letter-spacing:0.8px;">👨‍👩‍👧 FAMILY ACCOUNT — MULTI-STUDENT SELECTOR</span>
+                            <h4 style="font-size:14px; font-weight:800; color:var(--text-navy);">Parent Account: Ramesh Kumar (2 Children Registered)</h4>
+                        </div>
+                        <div id="family-child-chips-container" style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <!-- Dynamic rendered by renderFamilySwitcher -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Digital ID Card Header Banner -->
+                <div class="m3-surface" style="border-top: 4px solid var(--royal-blue);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; margin-bottom:16px;">
+                        <div style="display:flex; gap:18px; align-items:center;">
+                            <div id="stu-prof-avatar" style="width:84px; height:84px; border-radius:50%; background:var(--royal-blue); color:white; font-size:32px; font-weight:900; display:flex; align-items:center; justify-content:center; border: 3px solid #BFDBFE; box-shadow:0 4px 10px rgba(37,99,235,0.2);">
+                                A
+                            </div>
+                            <div>
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <h2 id="stu-prof-fullname" style="font-size:20px; font-weight:900; color:var(--text-navy);">ARUN KUMAR</h2>
+                                    <span id="stu-prof-status-chip" class="status-chip success">● ACTIVE TRAINEE</span>
+                                </div>
+                                <div style="display:flex; gap:8px; align-items:center; margin-top:4px; flex-wrap:wrap;">
+                                    <span id="stu-prof-id-badge" style="font-family:'JetBrains Mono', monospace; font-size:12px; background:var(--secondary-bg); padding:3px 8px; border-radius:6px; font-weight:700; border:1px solid var(--border-light);">ID: ST-2026-001</span>
+                                    <span id="stu-prof-belt-badge" class="belt-chip"><span class="belt-dot-icon" style="background:#78350F;"></span> Brown Belt (3rd Kyu)</span>
+                                    <span id="stu-prof-level-badge" style="font-size:11px; background:#FEF3C7; color:#92400E; padding:3px 8px; border-radius:6px; font-weight:700; border:1px solid #FDE68A;">Level 3</span>
+                                </div>
+                                <p style="font-size:12px; color:var(--text-slate); margin-top:4px;">Main Dojang - Central Branch • Affiliation: Modern Shito-Ryu Karate Do Association</p>
+                            </div>
+                        </div>
+
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <button class="btn-fill-primary" onclick="openStudentEditSelfModal()">✏️ Edit Personal Details</button>
+                            <button class="btn-outline-neutral" onclick="openStudentRequestModal()">🔒 Request Official Change</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2-Column In-Depth Information Grid -->
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap:16px;">
+                    
+                    <!-- 1. PERSONAL INFORMATION -->
+                    <div class="m3-surface">
+                        <div class="surface-header-row">
+                            <span class="surface-title">📋 1. PERSONAL & BIODATA DETAILS</span>
+                        </div>
+                        <table style="width:100%; font-size:12.5px;">
+                            <tbody>
+                                <tr><td style="color:var(--text-slate); width:40%; padding:8px 0; border-bottom:1px solid var(--border-light);">User ID / Student ID</td><td id="row-stu-id" style="font-weight:700; font-family:'JetBrains Mono';">ST-2026-001</td></tr>
+                                <tr><td style="color:var(--text-slate); padding:8px 0; border-bottom:1px solid var(--border-light);">Username</td><td id="row-stu-username" style="font-weight:700;">arun.karate</td></tr>
+                                <tr><td style="color:var(--text-slate); padding:8px 0; border-bottom:1px solid var(--border-light);">Date of Birth (DOB)</td><td id="row-stu-dob" style="font-weight:700;">14 May 2008 (18 Yrs)</td></tr>
+                                <tr><td style="color:var(--text-slate); padding:8px 0; border-bottom:1px solid var(--border-light);">Gender</td><td id="row-stu-gender" style="font-weight:700;">Male</td></tr>
+                                <tr><td style="color:var(--text-slate); padding:8px 0; border-bottom:1px solid var(--border-light);">Blood Group</td><td id="row-stu-blood" style="font-weight:700; color:var(--crimson-primary);">O+ (Positive)</td></tr>
+                                <tr><td style="color:var(--text-slate); padding:8px 0; border-bottom:1px solid var(--border-light);">Mobile Contact</td><td id="row-stu-phone" style="font-weight:700;">+91 98765 43210</td></tr>
+                                <tr><td style="color:var(--text-slate); padding:8px 0; border-bottom:1px solid var(--border-light);">Email Address</td><td id="row-stu-email" style="font-weight:700;">arun.kumar@gmail.com</td></tr>
+                                <tr><td style="color:var(--text-slate); padding:8px 0; border-bottom:1px solid var(--border-light);">Residential Address</td><td id="row-stu-address" style="font-weight:700;">Plot 42, Kakateeya Nagar, Gajuwaka</td></tr>
+                                <tr><td style="color:var(--text-slate); padding:8px 0;">Emergency Contact</td><td id="row-stu-emergency" style="font-weight:700; color:var(--status-error);">+91 98765 33333 (Father)</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- 2. ACADEMY & DISCIPLINE RECORD -->
+                    <div class="m3-surface">
+                        <div class="surface-header-row">
+                            <span class="surface-title">🥋 2. ACADEMY DISCIPLINE & BATCH RECORD</span>
+                        </div>
+                        <table style="width:100%; font-size:12.5px;">
+                            <tbody>
+                                <tr><td style="color:var(--text-slate); width:40%; padding:8px 0; border-bottom:1px solid var(--border-light);">Admission Date</td><td id="row-stu-joining" style="font-weight:700;">01 January 2026</td></tr>
+                                <tr><td style="color:var(--text-slate); padding:8px 0; border-bottom:1px solid var(--border-light);">Current Belt Rank</td><td id="row-stu-belt-rank" style="font-weight:700; color:#78350F;">Brown Belt 3rd Kyu</td></tr>
+                                <tr><td style="color:var(--text-slate); padding:8px 0; border-bottom:1px solid var(--border-light);">Belt Level</td><td id="row-stu-belt-lvl" style="font-weight:700;">Level 3 Senior</td></tr>
+                                <tr><td style="color:var(--text-slate); padding:8px 0; border-bottom:1px solid var(--border-light);">Assigned Batch</td><td id="row-stu-batch" style="font-weight:700;">Batch 3 (Evening 6:00 – 8:00 PM)</td></tr>
+                                <tr><td style="color:var(--text-slate); padding:8px 0; border-bottom:1px solid var(--border-light);">Training Days</td><td id="row-stu-days" style="font-weight:700;">Monday to Saturday (6 Days/Wk)</td></tr>
+                                <tr><td style="color:var(--text-slate); padding:8px 0; border-bottom:1px solid var(--border-light);">Head Sensei / Coach</td><td id="row-stu-coach" style="font-weight:700; color:var(--royal-blue);">Grandmaster Shihan Brucelee Raj</td></tr>
+                                <tr><td style="color:var(--text-slate); padding:8px 0; border-bottom:1px solid var(--border-light);">Enrolled Programs</td><td id="row-stu-programs" style="font-weight:700;">Karate-Do, Conditioning, Weapon Kobudo</td></tr>
+                                <tr><td style="color:var(--text-slate); padding:8px 0;">Belt History</td><td id="row-stu-belt-history" style="font-weight:700;">White (Jan) → Yellow (Mar) → Green (May) → Brown (Jul)</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- 3. PARENT & GUARDIAN DETAILS -->
+                    <div class="m3-surface">
+                        <div class="surface-header-row">
+                            <span class="surface-title">👨‍👩‍👦 3. PARENT & GUARDIAN INFORMATION</span>
+                        </div>
+                        <table style="width:100%; font-size:12.5px;">
+                            <tbody>
+                                <tr><td style="color:var(--text-slate); width:40%; padding:8px 0; border-bottom:1px solid var(--border-light);">Father / Guardian</td><td id="row-stu-father" style="font-weight:700;">Ch. Ramesh Kumar</td></tr>
+                                <tr><td style="color:var(--text-slate); padding:8px 0; border-bottom:1px solid var(--border-light);">Mother / Guardian</td><td id="row-stu-mother" style="font-weight:700;">Ch. Sunita Kumar</td></tr>
+                                <tr><td style="color:var(--text-slate); padding:8px 0; border-bottom:1px solid var(--border-light);">Parent Email</td><td id="row-stu-parent-email" style="font-weight:700;">ramesh.kumar@gmail.com</td></tr>
+                                <tr><td style="color:var(--text-slate); padding:8px 0; border-bottom:1px solid var(--border-light);">Parent Phone</td><td id="row-stu-parent-phone" style="font-weight:700;">+91 98765 22222</td></tr>
+                                <tr><td style="color:var(--text-slate); padding:8px 0;">Parent Occupation</td><td id="row-stu-occupation" style="font-weight:700;">Software Engineering Lead</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- 4. HEALTH, FITNESS & MEDICAL CLEARANCE -->
+                    <div class="m3-surface">
+                        <div class="surface-header-row">
+                            <span class="surface-title">🩺 4. MEDICAL & SPARRING CLEARANCE</span>
+                        </div>
+                        <table style="width:100%; font-size:12.5px;">
+                            <tbody>
+                                <tr><td style="color:var(--text-slate); width:40%; padding:8px 0; border-bottom:1px solid var(--border-light);">Physical Fitness Status</td><td><span class="status-chip success">✓ 100% Fit for Combat Training</span></td></tr>
+                                <tr><td style="color:var(--text-slate); padding:8px 0; border-bottom:1px solid var(--border-light);">Kumite Sparring Clearance</td><td><span class="status-chip success">✓ Authorized Full Contact Sparring</span></td></tr>
+                                <tr><td style="color:var(--text-slate); padding:8px 0; border-bottom:1px solid var(--border-light);">Allergies / Chronic Conditions</td><td id="row-stu-medical" style="font-weight:700;">None reported. Fully healthy.</td></tr>
+                                <tr><td style="color:var(--text-slate); padding:8px 0;">Official Karate Gi & Gear</td><td><span class="status-chip success">✓ Issued & Inspected</span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+
+                <!-- 5. STUDENT OFFICIAL CHANGE REQUESTS -->
+                <div class="m3-surface">
+                    <div class="surface-header-row">
+                        <span class="surface-title">📩 5. MY OFFICIAL CHANGE REQUESTS (BELT / BATCH / PROFILE)</span>
+                        <button class="btn-fill-primary" onclick="openStudentRequestModal()">+ Submit Change Request</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>REQUEST ID</th>
+                                    <th>TYPE</th>
+                                    <th>CURRENT VALUE</th>
+                                    <th>REQUESTED VALUE</th>
+                                    <th>REASON & NOTES</th>
+                                    <th>STATUS</th>
+                                </tr>
+                            </thead>
+                            <tbody id="student-requests-tbody">
+                                <tr>
+                                    <td><code style="font-family:'JetBrains Mono'; font-size:11px;">REQ-2026-081</code></td>
+                                    <td><strong>Belt Promotion</strong></td>
+                                    <td>Brown Belt 3rd Kyu</td>
+                                    <td><strong style="color:var(--deep-navy);">Black Belt 1st Dan (Shodan)</strong></td>
+                                    <td>Completed 12 months minimum training and all Kata requirements.</td>
+                                    <td><span class="status-chip warning">⏳ PENDING SHIHAN REVIEW</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 3.3 STUDENT KARATE SYLLABUS -->
+            <div id="student-karate" class="tab-view-container">
+                <div class="m3-surface">
+                    <div class="surface-header-row">
+                        <span class="surface-title">🥋 MY KARATE SYLLABUS & PROGRESSION</span>
+                    </div>
+                    <p style="font-size:13px; color:var(--text-slate); margin-bottom:12px;">Active Rank: <strong>Brown Belt 3rd Kyu</strong> → Next Target: <strong>Black Belt 1st Dan (Shodan)</strong></p>
+                    <div class="sub-card-box">
+                        <h4>Required Katas for Shodan:</h4>
+                        <p>• Bassai Dai (To penetrate a fortress)</p>
+                        <p>• Jion (Temple sound)</p>
+                        <p>• Kanku Dai (Viewing the sky)</p>
+                        <p>• Weapon Kobudo: Bo Kihon 1-6 & Nunchaku Shodan Kata</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3.4 STUDENT CLASS & SCHEDULE -->
+            <div id="student-class" class="tab-view-container">
+                <div class="m3-surface">
+                    <div class="surface-header-row"><span class="surface-title">📅 MY BATCH & TRAINING SCHEDULE</span></div>
+                    <div class="sub-card-box">
+                        <h3>Batch 3: Evening Advanced & Dan</h3>
+                        <p>Schedule: <strong>06:00 PM – 08:00 PM (Monday to Saturday)</strong></p>
+                        <p>Master Instructor: <strong>Grandmaster Shihan Brucelee Raj</strong></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3.5 STUDENT INSTRUCTORS & GOVERNING HIERARCHY -->
+            <div id="student-instructors" class="tab-view-container">
+                <div class="m3-surface">
+                    <div class="surface-header-row">
+                        <span class="surface-title">🥋 ACADEMY LEADERSHIP & GOVERNING OFFICIALS</span>
+                    </div>
+
+                    <!-- Leadership Hierarchy Box matching Screenshot -->
+                    <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:14px; padding:18px; margin-bottom:16px;">
+                        <div style="font-size:12px; font-weight:900; color:#0F172A; letter-spacing:0.5px; margin-bottom:4px;">ACADEMY LEADERSHIP HIERARCHY</div>
+                        <div style="font-size:11px; color:#64748B; margin-bottom:14px;">Official Executive Board & Governing Officials</div>
+
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:12px;">
+                            <!-- 1. Director and Chairman -->
+                            <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:12px; display:flex; justify-content:space-between; align-items:center;">
+                                <div style="display:flex; align-items:center; gap:10px;">
+                                    <span style="font-size:22px;">🏛️</span>
+                                    <div>
+                                        <div style="font-size:10px; color:#64748B; font-weight:700; text-transform:uppercase;">Director and Chairman</div>
+                                        <div style="font-size:13.5px; font-weight:800; color:#1E293B;">Ch. Sujatamutyalu</div>
+                                    </div>
+                                </div>
+                                <span style="font-size:9.5px; font-weight:800; color:#2563EB; background:#EFF6FF; border:1px solid #BFDBFE; padding:3px 7px; border-radius:4px;">OFFICIAL</span>
+                            </div>
+
+                            <!-- 2. Founder and President -->
+                            <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:12px; display:flex; justify-content:space-between; align-items:center;">
+                                <div style="display:flex; align-items:center; gap:10px;">
+                                    <span style="font-size:22px;">🥋</span>
+                                    <div>
+                                        <div style="font-size:10px; color:#64748B; font-weight:700; text-transform:uppercase;">Founder and President</div>
+                                        <div style="font-size:13.5px; font-weight:800; color:#1E293B;">A. Tatarao</div>
+                                    </div>
+                                </div>
+                                <span style="font-size:9.5px; font-weight:800; color:#2563EB; background:#EFF6FF; border:1px solid #BFDBFE; padding:3px 7px; border-radius:4px;">OFFICIAL</span>
+                            </div>
+
+                            <!-- 3. General Secretary -->
+                            <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:12px; display:flex; justify-content:space-between; align-items:center;">
+                                <div style="display:flex; align-items:center; gap:10px;">
+                                    <span style="font-size:22px;">📜</span>
+                                    <div>
+                                        <div style="font-size:10px; color:#64748B; font-weight:700; text-transform:uppercase;">General Secretary</div>
+                                        <div style="font-size:13.5px; font-weight:800; color:#1E293B;">A. Sombabu</div>
+                                    </div>
+                                </div>
+                                <span style="font-size:9.5px; font-weight:800; color:#2563EB; background:#EFF6FF; border:1px solid #BFDBFE; padding:3px 7px; border-radius:4px;">OFFICIAL</span>
+                            </div>
+
+                            <!-- 4. Treasurer -->
+                            <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:12px; display:flex; justify-content:space-between; align-items:center;">
+                                <div style="display:flex; align-items:center; gap:10px;">
+                                    <span style="font-size:22px;">💰</span>
+                                    <div>
+                                        <div style="font-size:10px; color:#64748B; font-weight:700; text-transform:uppercase;">Treasurer</div>
+                                        <div style="font-size:13.5px; font-weight:800; color:#1E293B;">A. Sailjaraj</div>
+                                    </div>
+                                </div>
+                                <span style="font-size:9.5px; font-weight:800; color:#2563EB; background:#EFF6FF; border:1px solid #BFDBFE; padding:3px 7px; border-radius:4px;">OFFICIAL</span>
+                            </div>
+
+                            <!-- 5. Chief Technical Director & Master Sensei -->
+                            <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:12px; display:flex; justify-content:space-between; align-items:center;">
+                                <div style="display:flex; align-items:center; gap:10px;">
+                                    <span style="font-size:22px;">🏛️</span>
+                                    <div>
+                                        <div style="font-size:10px; color:#64748B; font-weight:700; text-transform:uppercase;">Chief Technical Director & Master Sensei</div>
+                                        <div style="font-size:13.5px; font-weight:800; color:#1E293B;">Shihan. BRUCELEE RAJ</div>
+                                    </div>
+                                </div>
+                                <span style="font-size:9.5px; font-weight:800; color:#2563EB; background:#EFF6FF; border:1px solid #BFDBFE; padding:3px 7px; border-radius:4px;">OFFICIAL</span>
+                            </div>
+
+                            <!-- 6. Senior Instructor & Sparring Coach -->
+                            <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:12px; display:flex; justify-content:space-between; align-items:center;">
+                                <div style="display:flex; align-items:center; gap:10px;">
+                                    <span style="font-size:22px;">🥋</span>
+                                    <div>
+                                        <div style="font-size:10px; color:#64748B; font-weight:700; text-transform:uppercase;">Senior Instructor & Sparring Coach</div>
+                                        <div style="font-size:13.5px; font-weight:800; color:#1E293B;">Renshi. V. SURYA</div>
+                                    </div>
+                                </div>
+                                <span style="font-size:9.5px; font-weight:800; color:#2563EB; background:#EFF6FF; border:1px solid #BFDBFE; padding:3px 7px; border-radius:4px;">OFFICIAL</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3.6 STUDENT ATTENDANCE -->
+            <div id="student-attendance" class="tab-view-container">
+                <div class="m3-surface">
+                    <div class="surface-header-row"><span class="surface-title">✅ ATTENDANCE LOG & SUMMARY</span></div>
+                    <div class="kpi-row">
+                        <div class="kpi-card success"><span class="kpi-lbl">TOTAL ATTENDED</span><span class="kpi-val">118 / 124</span></div>
+                        <div class="kpi-card"><span class="kpi-lbl">PERCENTAGE</span><span class="kpi-val">95.2%</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3.7 STUDENT FEES & PAYMENTS -->
+            <div id="student-fees" class="tab-view-container">
+                <div class="guidance-banner">
+                    <div class="guidance-icon-box">💰</div>
+                    <div class="guidance-text">
+                        <h4>FEES & SECURE PAYMENT SUBMISSION</h4>
+                        <p>Regular karate training monthly fee is ₹2,000. You can submit UPI reference IDs directly for instant admin verification.</p>
+                    </div>
+                </div>
+
+                <div class="kpi-row">
+                    <div class="kpi-card success"><span class="kpi-lbl">MONTHS CLEARED</span><span class="kpi-val" id="student-paid-count">8 / 12</span></div>
+                    <div class="kpi-card warning"><span class="kpi-lbl">PENDING APPROVAL</span><span class="kpi-val" id="student-pending-count">0</span></div>
+                    <div class="kpi-card error"><span class="kpi-lbl">REMAINING DUES</span><span class="kpi-val" id="student-due-count">4</span></div>
+                </div>
+
+                <div class="m3-surface">
+                    <div class="surface-header-row">
+                        <span class="surface-title">💳 SUBMIT ONLINE PAYMENT REFERENCE / UTR</span>
+                        <button class="btn-fill-primary" onclick="openPaymentModal()">+ Submit New Payment</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr><th>DATE</th><th>CATEGORY</th><th>AMOUNT</th><th>TRANSACTION REF</th><th>STATUS</th><th>RECEIPT</th></tr>
+                            </thead>
+                            <tbody id="student-payment-history-tbody">
+                                <!-- Dynamic Rendered -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3.8 STUDENT TOURNAMENTS -->
+            <div id="student-tournaments" class="tab-view-container">
+                <div class="m3-surface">
+                    <div class="surface-header-row"><span class="surface-title">🏆 REGISTERED TOURNAMENTS</span></div>
+                    <div class="sub-card-box">
+                        <h3>National Shito-Ryu Karate Championship 2026</h3>
+                        <p>Status: <span class="status-chip success">Registered - Kata & Kumite</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3.9 STUDENT CERTIFICATES -->
+            <div id="student-certificates" class="tab-view-container">
+                <div class="m3-surface">
+                    <div class="surface-header-row"><span class="surface-title">📜 ISSUED BELT CERTIFICATES</span></div>
+                    <div class="sub-card-box">
+                        <h4>Brown Belt (3rd Kyu) Certificate</h4>
+                        <p>Issued: 15 July 2026 • Certificate ID: CERT-2026-881</p>
+                        <button class="btn-outline-neutral" style="margin-top:6px;" onclick="triggerToast('📥 Downloaded Certificate PDF')">Download Certificate PDF</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3.10 STUDENT ACHIEVEMENTS -->
+            <div id="student-achievements" class="tab-view-container">
+                <div class="m3-surface">
+                    <div class="surface-header-row"><span class="surface-title">🌟 MY AWARDS & MEDALS</span></div>
+                    <div class="sub-card-box">
+                        <h4>🥇 Gold Medal - State Championship 2025</h4>
+                        <p>Category: Senior Boys Individual Kata</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3.11 STUDENT CALENDAR -->
+            <div id="student-calendar" class="tab-view-container">
+                <div class="m3-surface">
+                    <div class="surface-header-row"><span class="surface-title">📅 ACADEMY CALENDAR</span></div>
+                    <p>• Aug 15: Belt Grading Exam</p>
+                    <p>• Oct 15-18: National Karate Championship</p>
+                </div>
+            </div>
+
+            <!-- 3.12 STUDENT ANNOUNCEMENTS -->
+            <div id="student-announcements" class="tab-view-container">
+                <div class="m3-surface">
+                    <div class="surface-header-row"><span class="surface-title">📢 NOTICES & CIRCULARS</span></div>
+                    <div class="sub-card-box">
+                        <span class="status-chip warning">IMPORTANT</span>
+                        <h4>Uniform & Protective Equipment Standard</h4>
+                        <p>All students participating in Kumite sparring must wear approved WKF gloves, shin guards, and mouth guards.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3.13 STUDENT CHAT -->
+            <div id="student-chat" class="tab-view-container">
+                <div class="m3-surface">
+                    <div class="surface-header-row"><span class="surface-title">💬 CHAT WITH SENSEI / ACADEMY</span></div>
+                    <div id="student-chat-messages" style="display:flex; flex-direction:column; gap:10px; max-height:350px; overflow-y:auto; margin-bottom:12px;">
+                        <div style="background:#EFF6FF; border:1px solid #BFDBFE; padding:12px; border-radius:10px; align-self:flex-end;">
+                            <strong>Arun Kumar:</strong> Sensei, I have registered for the 1-Day Camp on Sunday.
+                        </div>
+                        <div style="background:var(--secondary-bg); padding:12px; border-radius:10px; align-self:flex-start;">
+                            <strong>Shihan Brucelee Raj:</strong> Excellent Arun. Ensure your protective gear is packed.
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:10px;">
+                        <input id="student-chat-input" type="text" placeholder="Type message to Sensei..." class="form-input" style="flex:1;">
+                        <button class="btn-fill-primary" onclick="sendStudentChat()">Send Message</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3.14 STUDENT SETTINGS -->
+            <div id="student-settings" class="tab-view-container">
+                <div class="m3-surface">
+                    <div class="surface-header-row"><span class="surface-title">⚙️ SETTINGS & SECURITY</span></div>
+                    <div class="form-group"><label>Phone Number</label><input type="text" class="form-input" value="+91 98765 43210"></div>
+                    <div class="form-group"><label>Notification Preferences</label><input type="text" class="form-input" value="SMS & WhatsApp Enabled"></div>
+                    <button class="btn-fill-primary" style="margin-top:10px;" onclick="triggerToast('✓ Settings Saved')">Save Profile</button>
+                </div>
+            </div>
+
+            <!-- 3.15 STUDENT CONTACT -->
+            <div id="student-contact" class="tab-view-container">
+                <div class="m3-surface">
+                    <div class="surface-header-row"><span class="surface-title">📞 ACADEMY HELPLINE & EMERGENCY</span></div>
+                    <p><strong>Main Dojo:</strong> 12/4, Main Ring Road, Bangalore</p>
+                    <p><strong>Office Phone:</strong> +91 98450 12345</p>
+                    <p><strong>WhatsApp Support:</strong> +91 98450 12345</p>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ---------------- PAYMENT SUBMISSION MODAL (STUDENT -> ADMIN SYNC) ---------------- -->
+    <div id="payment-modal" class="modal-overlay">
+        <div class="modal-card">
+            <h3 style="font-size:16px; font-weight:800; color:var(--text-navy);">💳 Submit Fee Payment Reference</h3>
+            <p style="font-size:12px; color:var(--text-slate);">Transfer via UPI to <strong>bromaacademy@upi</strong> then enter details below.</p>
+            
+            <div class="form-group">
+                <label>Select Fee Category</label>
+                <select id="modal-fee-cat" class="form-input" onchange="updateModalAmount()">
+                    <option value="Regular Karate Monthly Fee - Aug 2026">Regular Monthly Fee - August 2026 (₹2,000)</option>
+                    <option value="Regular Karate Monthly Fee - Sep 2026">Regular Monthly Fee - September 2026 (₹2,000)</option>
+                    <option value="1-Day Special Karate Camp">1-Day Special Camp (₹4,999)</option>
+                    <option value="3-Days Special Karate Camp">3-Days Special Camp (₹9,999)</option>
+                    <option value="1-Week Special Karate Camp">1-Week Special Camp (₹14,999)</option>
+                    <option value="Belt Grading Examination Fee">Belt Grading Exam Fee (₹1,500)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Amount (₹)</label>
+                <input id="modal-amount" type="number" class="form-input" value="2000" readonly>
+            </div>
+
+            <div class="form-group">
+                <label>UPI Transaction ID / Bank UTR Reference Number</label>
+                <input id="modal-utr" type="text" class="form-input" placeholder="e.g. 423891238912">
+            </div>
+
+            <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:10px;">
+                <button class="btn-outline-neutral" onclick="closePaymentModal()">Cancel</button>
+                <button class="btn-fill-primary" onclick="submitPayment()">Submit for Verification</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ---------------- REGISTER NEW STUDENT MODAL ---------------- -->
+    <div id="student-modal" class="modal-overlay">
+        <div class="modal-card">
+            <h3 style="font-size:16px; font-weight:800; color:var(--text-navy);">👨🎓 Register New Academy Trainee</h3>
+            
+            <div class="form-group">
+                <label>Student Full Name</label>
+                <input id="new-stu-name" type="text" class="form-input" placeholder="e.g. Suresh Raina">
+            </div>
+            <div class="form-group">
+                <label>Father's / Guardian's Name</label>
+                <input id="new-stu-father" type="text" class="form-input" placeholder="e.g. Trilokchand">
+            </div>
+            <div class="form-group">
+                <label>Starting Belt Rank</label>
+                <select id="new-stu-belt" class="form-input">
+                    <option value="White Belt 10th Kyu">White Belt 10th Kyu</option>
+                    <option value="Yellow Belt 8th Kyu">Yellow Belt 8th Kyu</option>
+                    <option value="Green Belt 6th Kyu">Green Belt 6th Kyu</option>
+                    <option value="Blue Belt 5th Kyu">Blue Belt 5th Kyu</option>
+                    <option value="Brown Belt 3rd Kyu">Brown Belt 3rd Kyu</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Assign Training Batch</label>
+                <select id="new-stu-batch" class="form-input">
+                    <option value="Batch 1 (Morning 6-8 AM)">Batch 1 (Morning 6-8 AM)</option>
+                    <option value="Batch 2 (Junior 5-6 PM)">Batch 2 (Junior 5-6 PM)</option>
+                    <option value="Batch 3 (Evening 6-8 PM)">Batch 3 (Evening 6-8 PM)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Phone Number</label>
+                <input id="new-stu-phone" type="text" class="form-input" placeholder="+91 98765 00000">
+            </div>
+
+            <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:10px;">
+                <button class="btn-outline-neutral" onclick="closeStudentModal()">Cancel</button>
+                <button class="btn-fill-primary" onclick="submitNewStudent()">Register Student</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ---------------- 1. USER AUTHENTICATION & LOGIN / REGISTER / FORGOT MODAL ---------------- -->
+    <div id="auth-modal" class="modal-overlay">
+        <div class="modal-card" style="max-width: 480px; padding: 24px; border-radius: 18px;">
+            <div style="text-align:center; margin-bottom:16px;">
+                <div style="display:flex; justify-content:flex-end;">
+                    <button onclick="closeAuthModal()" style="border:none; background:transparent; font-size:20px; cursor:pointer; color:var(--text-slate); line-height:1;">✕</button>
+                </div>
+                <h2 style="font-size: 22px; font-weight: 900; letter-spacing: 1px; color: var(--text-navy); margin-bottom: 6px;">BROMA ACADEMY</h2>
+                <div style="display:inline-block; border:1px solid #DBEAFE; background:#EFF6FF; color:#1D4ED8; font-size:11px; font-weight:800; padding:4px 14px; border-radius:20px; letter-spacing:0.8px; margin-bottom:8px;">
+                    Train • Discipline • Achieve
+                </div>
+                <p style="font-size: 12px; color: var(--text-slate); margin: 0;">Complete Martial Arts & Dojo Management Portal</p>
+            </div>
+
+            <!-- ACADEMY LEADERSHIP HIERARCHY CARD (FROM OFFICIAL GOVERNING BOARD) -->
+            <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:14px; padding:14px 16px; margin-bottom:16px; box-shadow:0 1px 4px rgba(0,0,0,0.03);">
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px; border-bottom:1px solid #F1F5F9; padding-bottom:8px;">
+                    <span style="font-size:18px;">🥋</span>
+                    <div>
+                        <div style="font-size:11px; font-weight:900; color:#0F172A; letter-spacing:0.5px;">ACADEMY LEADERSHIP HIERARCHY</div>
+                        <div style="font-size:10px; color:#64748B;">Official Executive Board & Governing Officials</div>
+                    </div>
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                    <!-- 1. Director and Chairman -->
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding:4px 0; border-bottom:1px dashed #F1F5F9;">
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span style="font-size:15px;">🏛️</span>
+                            <div>
+                                <div style="font-size:9.5px; color:#64748B; font-weight:700; text-transform:uppercase;">Director and Chairman</div>
+                                <div style="font-size:12.5px; font-weight:800; color:#1E293B;">Ch. Sujatamutyalu</div>
+                            </div>
+                        </div>
+                        <span style="font-size:9px; font-weight:800; color:#2563EB; background:#EFF6FF; border:1px solid #BFDBFE; padding:2px 6px; border-radius:4px; letter-spacing:0.5px;">OFFICIAL</span>
+                    </div>
+
+                    <!-- 2. Founder and President -->
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding:4px 0; border-bottom:1px dashed #F1F5F9;">
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span style="font-size:15px;">🥋</span>
+                            <div>
+                                <div style="font-size:9.5px; color:#64748B; font-weight:700; text-transform:uppercase;">Founder and President</div>
+                                <div style="font-size:12.5px; font-weight:800; color:#1E293B;">A. Tatarao</div>
+                            </div>
+                        </div>
+                        <span style="font-size:9px; font-weight:800; color:#2563EB; background:#EFF6FF; border:1px solid #BFDBFE; padding:2px 6px; border-radius:4px; letter-spacing:0.5px;">OFFICIAL</span>
+                    </div>
+
+                    <!-- 3. General Secretary -->
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding:4px 0; border-bottom:1px dashed #F1F5F9;">
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span style="font-size:15px;">📜</span>
+                            <div>
+                                <div style="font-size:9.5px; color:#64748B; font-weight:700; text-transform:uppercase;">General Secretary</div>
+                                <div style="font-size:12.5px; font-weight:800; color:#1E293B;">A. Sombabu</div>
+                            </div>
+                        </div>
+                        <span style="font-size:9px; font-weight:800; color:#2563EB; background:#EFF6FF; border:1px solid #BFDBFE; padding:2px 6px; border-radius:4px; letter-spacing:0.5px;">OFFICIAL</span>
+                    </div>
+
+                    <!-- 4. Treasurer -->
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding:4px 0; border-bottom:1px dashed #F1F5F9;">
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span style="font-size:15px;">💰</span>
+                            <div>
+                                <div style="font-size:9.5px; color:#64748B; font-weight:700; text-transform:uppercase;">Treasurer</div>
+                                <div style="font-size:12.5px; font-weight:800; color:#1E293B;">A. Sailjaraj</div>
+                            </div>
+                        </div>
+                        <span style="font-size:9px; font-weight:800; color:#2563EB; background:#EFF6FF; border:1px solid #BFDBFE; padding:2px 6px; border-radius:4px; letter-spacing:0.5px;">OFFICIAL</span>
+                    </div>
+
+                    <!-- 5. Chief Technical Director & Master Sensei -->
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding:4px 0; border-bottom:1px dashed #F1F5F9;">
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span style="font-size:15px;">🏛️</span>
+                            <div>
+                                <div style="font-size:9.5px; color:#64748B; font-weight:700; text-transform:uppercase;">Chief Technical Director & Master Sensei</div>
+                                <div style="font-size:12.5px; font-weight:800; color:#1E293B;">Shihan. BRUCELEE RAJ</div>
+                            </div>
+                        </div>
+                        <span style="font-size:9px; font-weight:800; color:#2563EB; background:#EFF6FF; border:1px solid #BFDBFE; padding:2px 6px; border-radius:4px; letter-spacing:0.5px;">OFFICIAL</span>
+                    </div>
+
+                    <!-- 6. Senior Instructor & Sparring Coach -->
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding:4px 0;">
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span style="font-size:15px;">🥋</span>
+                            <div>
+                                <div style="font-size:9.5px; color:#64748B; font-weight:700; text-transform:uppercase;">Senior Instructor & Sparring Coach</div>
+                                <div style="font-size:12.5px; font-weight:800; color:#1E293B;">Renshi. V. SURYA</div>
+                            </div>
+                        </div>
+                        <span style="font-size:9px; font-weight:800; color:#2563EB; background:#EFF6FF; border:1px solid #BFDBFE; padding:2px 6px; border-radius:4px; letter-spacing:0.5px;">OFFICIAL</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Primary Action Buttons from Screenshot -->
+            <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
+                <button class="btn-fill-primary" style="width:100%; padding:12px; font-size:14px; font-weight:800; border-radius:10px; justify-content:center;" onclick="switchAuthTab('signin')">
+                    🔒 LOGIN TO PORTAL
+                </button>
+                <button class="btn-outline-neutral" style="width:100%; padding:11px; font-size:13px; font-weight:700; border-radius:10px; justify-content:center;" onclick="switchAuthTab('register')">
+                    👤+ Create Student Account
+                </button>
+            </div>
+
+            <!-- Instructors & Standards Link -->
+            <div style="text-align:center; margin-bottom:12px;">
+                <span style="font-size:11.5px; font-weight:700; color:#1E293B; cursor:pointer;" onclick="closeAuthModal(); showTab('student-instructors');">
+                    🎖️ 🥋 Academy Instructors & Standards
+                </span>
+            </div>
+
+            <!-- DEV DEMO PORTAL ACCESS PILLS (FROM SCREENSHOT) -->
+            <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:10px 12px; margin-bottom:12px;">
+                <div style="font-size:10px; font-weight:800; color:#64748B; text-align:center; margin-bottom:8px; letter-spacing:0.5px;">⚡ DEV DEMO PORTAL ACCESS</div>
+                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
+                    <button class="btn-fill-primary" style="font-size:11px; padding:8px 4px; justify-content:center;" onclick="quickLogin('student')">Student</button>
+                    <button class="btn-outline-neutral" style="font-size:11px; padding:8px 4px; justify-content:center; background:#0F172A; color:white; border-color:#0F172A;" onclick="quickLogin('coach')">Coach</button>
+                    <button class="btn-outline-neutral" style="font-size:11px; padding:8px 4px; justify-content:center; background:#1E293B; color:white; border-color:#1E293B;" onclick="quickLogin('admin')">Admin</button>
+                </div>
+            </div>
+
+            <div style="text-align:center;">
+                <span style="font-size:11.5px; color:var(--text-slate); cursor:pointer;" onclick="switchAuthTab('forgot')">
+                    ❓ Forgot Password?
+                </span>
+            </div>
+
+            <!-- Auth Mode Switcher (Collapsible for detailed sign in / register / forgot) -->
+            <div id="auth-expanded-forms" style="margin-top:16px; border-top:1px solid #E2E8F0; padding-top:12px; display:none;">
+                <div style="display:flex; gap:6px; background:var(--secondary-bg); padding:4px; border-radius:10px; margin-bottom:12px;">
+                    <button id="auth-tab-signin-btn" class="role-btn active" onclick="switchAuthTab('signin')">Sign In</button>
+                    <button id="auth-tab-register-btn" class="role-btn" onclick="switchAuthTab('register')">Register New</button>
+                    <button id="auth-tab-forgot-btn" class="role-btn" onclick="switchAuthTab('forgot')">Forgot PIN</button>
+                </div>
+
+                <!-- 1.1 SIGN IN TAB -->
+                <div id="auth-view-signin">
+                    <div class="form-group">
+                        <label>Email Address or Username</label>
+                        <input id="auth-email-input" type="text" class="form-input" placeholder="e.g. arun.kumar@gmail.com or admin@broma.com" value="arun.kumar@gmail.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Password / Security PIN</label>
+                        <input id="auth-password-input" type="password" class="form-input" placeholder="••••••••" value="broma2026">
+                    </div>
+                    <div class="form-group">
+                        <label>Select Login Role</label>
+                        <select id="auth-role-select" class="form-input">
+                            <option value="student">Student / Parent Account</option>
+                            <option value="coach">Coach / Instructor (Sensei)</option>
+                            <option value="admin">Administrator (Shihan)</option>
+                        </select>
+                    </div>
+
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px;">
+                        <span style="font-size:11.5px; color:var(--royal-blue); cursor:pointer; font-weight:600;" onclick="switchAuthTab('forgot')">Forgot Password?</span>
+                        <button class="btn-fill-primary" onclick="performAuthSignIn()">Sign In to Academy</button>
+                    </div>
+                </div>
+
+                <!-- 1.2 REGISTER TAB -->
+                <div id="auth-view-register" style="display: none;">
+                    <div class="form-group">
+                        <label>Account Type</label>
+                        <select id="reg-role" class="form-input">
+                            <option value="student">Student / Trainee Profile</option>
+                            <option value="parent">Parent Account (Multi-Child)</option>
+                            <option value="coach">Coach / Black Belt Instructor</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Full Legal Name</label>
+                        <input id="reg-fullname" type="text" class="form-input" placeholder="e.g. Diya Kumar">
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                        <div class="form-group">
+                            <label>Phone Number</label>
+                            <input id="reg-phone" type="text" class="form-input" placeholder="+91 98765 00000">
+                        </div>
+                        <div class="form-group">
+                            <label>Email Address</label>
+                            <input id="reg-email" type="email" class="form-input" placeholder="name@domain.com">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Preferred Password</label>
+                        <input id="reg-password" type="password" class="form-input" placeholder="Create secure password">
+                    </div>
+                    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+                        <button class="btn-outline-neutral" onclick="switchAuthTab('signin')">Back to Sign In</button>
+                        <button class="btn-fill-primary" onclick="performAuthRegister()">Create Account</button>
+                    </div>
+                </div>
+
+                <!-- 1.3 FORGOT PASSWORD TAB -->
+                <div id="auth-view-forgot" style="display: none;">
+                    <p style="font-size:12.5px; color:var(--text-slate); margin-bottom:12px;">Enter your registered email or phone number. We will verify your account and issue an instant reset PIN.</p>
+                    <div class="form-group">
+                        <label>Registered Email or Phone</label>
+                        <input id="forgot-id-input" type="text" class="form-input" placeholder="e.g. arun.kumar@gmail.com" value="arun.kumar@gmail.com">
+                    </div>
+                    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+                        <button class="btn-outline-neutral" onclick="switchAuthTab('signin')">Back to Sign In</button>
+                        <button class="btn-fill-primary" onclick="performAuthReset()">Request Reset OTP</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ---------------- 2. ADMIN MASTER STUDENT EDIT MODAL (EVERY COLUMN & OPTION) ---------------- -->
+    <div id="admin-student-edit-modal" class="modal-overlay">
+        <div class="modal-card" style="max-width: 760px; max-height: 90vh; overflow-y: auto;">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-light); padding-bottom:10px; margin-bottom:14px;">
+                <div>
+                    <h3 style="font-size:16px; font-weight:800; color:var(--text-navy);">✏️ Admin Master Student Dossier & DB Record Editor</h3>
+                    <p style="font-size:11px; color:var(--text-slate);">Complete control of all SQLite Room table columns for <strong id="admin-edit-title-name">Arun Kumar</strong></p>
+                </div>
+                <button onclick="closeAdminEditModal()" style="border:none; background:transparent; font-size:18px; cursor:pointer; color:var(--text-slate);">✕</button>
+            </div>
+
+            <input type="hidden" id="edit-stu-id">
+
+            <!-- 1. Identification & Credentials -->
+            <div style="font-size:12px; font-weight:800; color:var(--royal-blue); margin-bottom:6px;">1. IDENTIFICATION & CREDENTIALS</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+                <div class="form-group"><label>Student ID (Primary Key)</label><input id="edit-stu-userid" type="text" class="form-input" readonly style="background:#F1F5F9;"></div>
+                <div class="form-group"><label>Full Legal Name</label><input id="edit-stu-fullname" type="text" class="form-input"></div>
+                <div class="form-group"><label>Username</label><input id="edit-stu-username" type="text" class="form-input"></div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+                <div class="form-group"><label>Email Address</label><input id="edit-stu-email" type="email" class="form-input"></div>
+                <div class="form-group"><label>Phone Number</label><input id="edit-stu-phone" type="text" class="form-input"></div>
+                <div class="form-group"><label>Account Status</label>
+                    <select id="edit-stu-status" class="form-input">
+                        <option value="ACTIVE">ACTIVE</option>
+                        <option value="SUSPENDED">SUSPENDED</option>
+                        <option value="DEACTIVATED">DEACTIVATED</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 2. Martial Arts Rank & Batch -->
+            <div style="font-size:12px; font-weight:800; color:var(--royal-blue); margin:10px 0 6px;">2. MARTIAL ARTS RANK, BATCH & DISCIPLINE</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+                <div class="form-group">
+                    <label>Current Belt Rank</label>
+                    <select id="edit-stu-belt" class="form-input">
+                        <option value="White Belt 10th Kyu">White Belt 10th Kyu</option>
+                        <option value="Yellow Belt 8th Kyu">Yellow Belt 8th Kyu</option>
+                        <option value="Orange Belt 7th Kyu">Orange Belt 7th Kyu</option>
+                        <option value="Green Belt 6th Kyu">Green Belt 6th Kyu</option>
+                        <option value="Blue Belt 5th Kyu">Blue Belt 5th Kyu</option>
+                        <option value="Purple Belt 4th Kyu">Purple Belt 4th Kyu</option>
+                        <option value="Brown Belt 3rd Kyu">Brown Belt 3rd Kyu</option>
+                        <option value="Brown Belt 2nd Kyu">Brown Belt 2nd Kyu</option>
+                        <option value="Brown Belt 1st Kyu">Brown Belt 1st Kyu</option>
+                        <option value="Black Belt 1st Dan (Shodan)">Black Belt 1st Dan (Shodan)</option>
+                        <option value="Black Belt 2nd Dan (Nidan)">Black Belt 2nd Dan (Nidan)</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Belt Level</label><input id="edit-stu-beltlevel" type="number" min="1" max="10" class="form-input" value="3"></div>
+                <div class="form-group">
+                    <label>Assigned Batch</label>
+                    <select id="edit-stu-batch" class="form-input">
+                        <option value="Batch 1 (Morning 6-8 AM)">Batch 1: Morning General (6-8 AM)</option>
+                        <option value="Batch 2 (Junior 5-6 PM)">Batch 2: Junior Cadets (5-6 PM)</option>
+                        <option value="Batch 3 (Evening 6-8 PM)">Batch 3: Evening Advanced (6-8 PM)</option>
+                    </select>
+                </div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <div class="form-group">
+                    <label>Assigned Coach / Sensei</label>
+                    <select id="edit-stu-coach" class="form-input">
+                        <option value="Grandmaster Shihan Brucelee Raj">Grandmaster Shihan Brucelee Raj (8th Dan)</option>
+                        <option value="Renshi V. Surya">Renshi V. Surya (5th Dan)</option>
+                        <option value="Sensei Rajesh Kumar">Sensei Rajesh Kumar (3rd Dan)</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Training Programs Enrolled</label><input id="edit-stu-programs" type="text" class="form-input" value="Regular Karate-Do, Physical Conditioning, Weapon Kobudo"></div>
+            </div>
+
+            <!-- 3. Demographics, Health & Guardian -->
+            <div style="font-size:12px; font-weight:800; color:var(--royal-blue); margin:10px 0 6px;">3. BIODATA, HEALTH & PARENT DETAILS</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+                <div class="form-group"><label>Date of Birth</label><input id="edit-stu-dob" type="text" class="form-input" placeholder="YYYY-MM-DD" value="2008-05-14"></div>
+                <div class="form-group"><label>Gender</label>
+                    <select id="edit-stu-gender" class="form-input">
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Blood Group</label>
+                    <select id="edit-stu-blood" class="form-input">
+                        <option value="O+">O+</option>
+                        <option value="A+">A+</option>
+                        <option value="B+">B+</option>
+                        <option value="AB+">AB+</option>
+                        <option value="O-">O-</option>
+                        <option value="A-">A-</option>
+                        <option value="B-">B-</option>
+                        <option value="AB-">AB-</option>
+                    </select>
+                </div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <div class="form-group"><label>Father / Guardian Name</label><input id="edit-stu-father" type="text" class="form-input" value="Ch. Ramesh"></div>
+                <div class="form-group"><label>Mother / Guardian Name</label><input id="edit-stu-mother" type="text" class="form-input" value="Ch. Sunita"></div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+                <div class="form-group"><label>Parent Email</label><input id="edit-stu-parent-email" type="email" class="form-input" value="ramesh.kumar@gmail.com"></div>
+                <div class="form-group"><label>Emergency Contact Phone</label><input id="edit-stu-emergency" type="text" class="form-input" value="+91 98765 33333"></div>
+                <div class="form-group"><label>Parent Occupation</label><input id="edit-stu-occupation" type="text" class="form-input" value="Software Engineer"></div>
+            </div>
+            <div class="form-group"><label>Residential Address</label><input id="edit-stu-address" type="text" class="form-input" value="Plot 42, Kakateeya Nagar, Gajuwaka"></div>
+
+            <!-- 4. Academy Fee & Kit Clearance -->
+            <div style="font-size:12px; font-weight:800; color:var(--royal-blue); margin:10px 0 6px;">4. ACADEMY REGISTRATION & FEE CLEARANCE</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <div class="form-group"><label>Admission Fee (₹1,000)</label>
+                    <select id="edit-stu-admission" class="form-input">
+                        <option value="true">✓ PAID (Full Clearance)</option>
+                        <option value="false">⏳ PENDING / DUE</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Karate Gi Uniform (₹1,500)</label>
+                    <select id="edit-stu-uniform" class="form-input">
+                        <option value="true">✓ ISSUED & PAID</option>
+                        <option value="false">⏳ NOT ISSUED</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border-light); padding-top:12px; margin-top:14px;">
+                <button class="btn-outline-neutral" style="color:var(--status-error);" onclick="deleteStudentRecord()">🗑️ Delete Trainee</button>
+                <div style="display:flex; gap:10px;">
+                    <button class="btn-outline-neutral" onclick="closeAdminEditModal()">Cancel</button>
+                    <button class="btn-fill-primary" onclick="saveAdminStudentEdit()">💾 Save Changes to Database</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ---------------- 3. STUDENT SELF EDIT PERSONAL DETAILS MODAL ---------------- -->
+    <div id="student-edit-self-modal" class="modal-overlay">
+        <div class="modal-card">
+            <h3 style="font-size:16px; font-weight:800; color:var(--text-navy);">✏️ Update My Contact & Personal Details</h3>
+            <p style="font-size:12px; color:var(--text-slate); margin-bottom:12px;">Keep your contact information and emergency phone numbers updated.</p>
+
+            <div class="form-group"><label>My Mobile Phone</label><input id="self-edit-phone" type="text" class="form-input" value="+91 98765 43210"></div>
+            <div class="form-group"><label>Email Address</label><input id="self-edit-email" type="email" class="form-input" value="arun.kumar@gmail.com"></div>
+            <div class="form-group"><label>Residential Address</label><input id="self-edit-address" type="text" class="form-input" value="Plot 42, Kakateeya Nagar, Gajuwaka"></div>
+            <div class="form-group"><label>Emergency Contact Number</label><input id="self-edit-emergency" type="text" class="form-input" value="+91 98765 33333"></div>
+
+            <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:12px;">
+                <button class="btn-outline-neutral" onclick="closeStudentEditSelfModal()">Cancel</button>
+                <button class="btn-fill-primary" onclick="saveStudentSelfEdit()">Save Details</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ---------------- 4. STUDENT REQUEST OFFICIAL CHANGE MODAL ---------------- -->
+    <div id="student-request-modal" class="modal-overlay">
+        <div class="modal-card">
+            <h3 style="font-size:16px; font-weight:800; color:var(--text-navy);">🔒 Submit Official Academy Change Request</h3>
+            <p style="font-size:12px; color:var(--text-slate); margin-bottom:12px;">Official requests for Belt tests, Batch transfers, or Profile alterations are reviewed by Head Instructor.</p>
+
+            <div class="form-group">
+                <label>Request Category</label>
+                <select id="req-type" class="form-input">
+                    <option value="Belt Update">Belt Promotion / Dan Examination Request</option>
+                    <option value="Batch Transfer">Training Batch / Time Slot Transfer</option>
+                    <option value="Profile Detail">Official Profile & Name Correction</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Requested Value / Change</label>
+                <input id="req-val" type="text" class="form-input" placeholder="e.g. Transfer to Batch 1 (Morning 6-8 AM)">
+            </div>
+            <div class="form-group">
+                <label>Reason & Justification</label>
+                <textarea id="req-reason" class="form-input" style="height:70px;" placeholder="Describe reasons for coach and Shihan review..."></textarea>
+            </div>
+
+            <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:12px;">
+                <button class="btn-outline-neutral" onclick="closeStudentRequestModal()">Cancel</button>
+                <button class="btn-fill-primary" onclick="submitOfficialStudentRequest()">Submit Request</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast-bar" class="toast-snack">
+        <span id="toast-text">Message</span>
+    </div>
+
+    <!-- ============================== LIVE JAVASCRIPT & STATE ENGINE ============================== -->
+    <script>
+        // ---------------- SUPABASE CLOUD & LIVE DATABASE CONFIGURATION ----------------
+        const SUPABASE_CONFIG = {
+            url: 'https://jysknqjtuuwzazfpwoex.supabase.co',
+            anonKey: 'sb_publishable_qh-NIGPkN2vexp3eE4H0QQ_avORXvug',
+            enabled: true
+        };
+
+        let supabaseClient = null;
+        if (SUPABASE_CONFIG.enabled && window.supabase) {
+            try {
+                supabaseClient = window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey);
+                console.log("🥋 Supabase Live Database Client Connected Successfully:", SUPABASE_CONFIG.url);
+            } catch (err) {
+                console.warn("Supabase init fallback to local DB:", err);
+            }
+        }
+
+        // ---------------- CENTRAL SYNCHRONIZED ACADEMY DATABASE STATE ----------------
+        const DB = {
+            activeRole: 'admin', // 'admin', 'coach', 'student'
+            selectedMonth: 'Aug',
+            activeStudentId: 'ST-2026-001',
+            currentUser: {
+                id: 'ADMIN-001',
+                name: 'Grandmaster Shihan Brucelee Raj',
+                role: 'admin',
+                email: 'admin@broma.com'
+            },
+            
+            // Family Multi-Child accounts
+            familyAccounts: [
+                {
+                    parentId: 'PARENT-101',
+                    parentName: 'Ch. Ramesh Kumar',
+                    email: 'ramesh.kumar@gmail.com',
+                    phone: '+91 98765 22222',
+                    childrenIds: ['ST-2026-001', 'ST-2026-002']
+                }
+            ],
+
+            // Trainees list with complete UserAccountEntity schema mirroring Kotlin Room DB
+            students: [
+                {
+                    id: 'ST-2026-001',
+                    name: 'Arun Kumar',
+                    username: 'arun.karate',
+                    email: 'arun.kumar@gmail.com',
+                    dob: '2008-05-14',
+                    age: 18,
+                    gender: 'Male',
+                    bloodGroup: 'O+',
+                    phone: '+91 98765 43210',
+                    address: 'Plot 42, Kakateeya Nagar, Gajuwaka',
+                    emergencyContact: '+91 98765 33333 (Father)',
+                    joiningDate: '01 January 2026',
+                    belt: 'Brown Belt 3rd Kyu',
+                    beltLevel: 3,
+                    beltColor: '#78350F',
+                    beltHistory: 'White (Jan) → Yellow (Mar) → Green (May) → Brown (Jul)',
+                    batch: 'Batch 3 (Evening 6-8 PM)',
+                    batchId: 'BATCH-003',
+                    coach: 'Grandmaster Shihan Brucelee Raj',
+                    trainingPrograms: 'Regular Karate-Do, Physical Conditioning, Weapon Kobudo',
+                    trainingDays: 'Monday to Saturday (6 Days/Wk)',
+                    fatherName: 'Ch. Ramesh Kumar',
+                    motherName: 'Ch. Sunita Kumar',
+                    parentEmail: 'ramesh.kumar@gmail.com',
+                    parentPhone: '+91 98765 22222',
+                    occupation: 'Software Engineering Lead',
+                    status: 'ACTIVE',
+                    admission: true,
+                    uniform: true,
+                    monthsPaid: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
+                    medicalNotes: 'None reported. 100% fit for combat training & full-contact sparring.',
+                    requests: [
+                        { id: 'REQ-2026-081', type: 'Belt Update', from: 'Brown Belt 3rd Kyu', to: 'Black Belt 1st Dan (Shodan)', reason: 'Completed 12 months minimum training and all Kata requirements.', status: 'PENDING' }
+                    ]
+                },
+                {
+                    id: 'ST-2026-002',
+                    name: 'Diya Kumar',
+                    username: 'diya.kumar',
+                    email: 'diya.kumar@gmail.com',
+                    dob: '2012-09-22',
+                    age: 14,
+                    gender: 'Female',
+                    bloodGroup: 'B+',
+                    phone: '+91 98765 43211',
+                    address: 'Plot 42, Kakateeya Nagar, Gajuwaka',
+                    emergencyContact: '+91 98765 22222 (Father)',
+                    joiningDate: '15 February 2026',
+                    belt: 'Yellow Belt 8th Kyu',
+                    beltLevel: 2,
+                    beltColor: '#EAB308',
+                    beltHistory: 'White (Feb) → Yellow (Jun)',
+                    batch: 'Batch 2 (Junior 5-6 PM)',
+                    batchId: 'BATCH-002',
+                    coach: 'Sensei Rajesh Kumar',
+                    trainingPrograms: 'Regular Karate-Do, Practical Self Defence',
+                    trainingDays: 'Monday to Saturday (5:00 – 6:00 PM)',
+                    fatherName: 'Ch. Ramesh Kumar',
+                    motherName: 'Ch. Sunita Kumar',
+                    parentEmail: 'ramesh.kumar@gmail.com',
+                    parentPhone: '+91 98765 22222',
+                    occupation: 'Software Engineering Lead',
+                    status: 'ACTIVE',
+                    admission: true,
+                    uniform: true,
+                    monthsPaid: ['Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
+                    medicalNotes: 'Fit. Cleared for junior sparring.',
+                    requests: []
+                },
+                {
+                    id: 'ST-2026-003',
+                    name: 'Rohan Verma',
+                    username: 'rohan.verma',
+                    email: 'rohan.verma@gmail.com',
+                    dob: '2010-03-11',
+                    age: 16,
+                    gender: 'Male',
+                    bloodGroup: 'A+',
+                    phone: '+91 98765 43212',
+                    address: 'Sector 5, MVP Colony, Vizag',
+                    emergencyContact: '+91 98765 44444',
+                    joiningDate: '10 January 2026',
+                    belt: 'Green Belt 6th Kyu',
+                    beltLevel: 4,
+                    beltColor: '#16A34A',
+                    beltHistory: 'White (Jan) → Yellow (Apr) → Green (Jul)',
+                    batch: 'Batch 2 (Junior 5-6 PM)',
+                    batchId: 'BATCH-002',
+                    coach: 'Sensei Rajesh Kumar',
+                    trainingPrograms: 'Regular Karate-Do, Physical Conditioning',
+                    trainingDays: 'Monday to Saturday',
+                    fatherName: 'K. S. Verma',
+                    motherName: 'K. Anita Verma',
+                    parentEmail: 'verma.ks@gmail.com',
+                    parentPhone: '+91 98765 44444',
+                    occupation: 'Bank Officer',
+                    status: 'ACTIVE',
+                    admission: true,
+                    uniform: true,
+                    monthsPaid: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
+                    medicalNotes: 'No restrictions.',
+                    requests: []
+                },
+                {
+                    id: 'ST-2026-004',
+                    name: 'Ananya Patel',
+                    username: 'ananya.p',
+                    email: 'ananya.patel@gmail.com',
+                    dob: '2009-11-05',
+                    age: 17,
+                    gender: 'Female',
+                    bloodGroup: 'AB+',
+                    phone: '+91 98765 43213',
+                    address: 'Road 12, Seethammadhara',
+                    emergencyContact: '+91 98765 55555',
+                    joiningDate: '05 January 2026',
+                    belt: 'Yellow Belt 8th Kyu',
+                    beltLevel: 2,
+                    beltColor: '#EAB308',
+                    beltHistory: 'White (Jan) → Yellow (May)',
+                    batch: 'Batch 1 (Morning 6-8 AM)',
+                    batchId: 'BATCH-001',
+                    coach: 'Renshi V. Surya',
+                    trainingPrograms: 'Regular Karate-Do, Weapon Kobudo',
+                    trainingDays: 'Monday to Saturday',
+                    fatherName: 'Hasmukh Patel',
+                    motherName: 'Meena Patel',
+                    parentEmail: 'patel.h@gmail.com',
+                    parentPhone: '+91 98765 55555',
+                    occupation: 'Business',
+                    status: 'ACTIVE',
+                    admission: true,
+                    uniform: true,
+                    monthsPaid: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
+                    medicalNotes: 'Healthy and cleared for training.',
+                    requests: []
+                },
+                {
+                    id: 'ST-2026-005',
+                    name: 'Vikram Singh',
+                    username: 'vikram.singh',
+                    email: 'vikram.singh@gmail.com',
+                    dob: '2007-08-19',
+                    age: 19,
+                    gender: 'Male',
+                    bloodGroup: 'O+',
+                    phone: '+91 98765 43214',
+                    address: 'Naval Quarters, Marripalem',
+                    emergencyContact: '+91 98765 66666',
+                    joiningDate: '12 January 2026',
+                    belt: 'Orange Belt 7th Kyu',
+                    beltLevel: 3,
+                    beltColor: '#F97316',
+                    beltHistory: 'White (Jan) → Orange (Jun)',
+                    batch: 'Batch 3 (Evening 6-8 PM)',
+                    batchId: 'BATCH-003',
+                    coach: 'Grandmaster Shihan Brucelee Raj',
+                    trainingPrograms: 'Regular Karate-Do, Physical Conditioning, Weapon Kobudo',
+                    trainingDays: 'Monday to Saturday',
+                    fatherName: 'Col. R. S. Singh',
+                    motherName: 'Geeta Singh',
+                    parentEmail: 'singh.rs@army.mil',
+                    parentPhone: '+91 98765 66666',
+                    occupation: 'Defence Officer',
+                    status: 'ACTIVE',
+                    admission: true,
+                    uniform: true,
+                    monthsPaid: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
+                    medicalNotes: 'Excellent athletic conditioning.',
+                    requests: []
+                },
+                {
+                    id: 'ST-2026-006',
+                    name: 'Kavya Nair',
+                    username: 'kavya.nair',
+                    email: 'kavya.nair@gmail.com',
+                    dob: '2011-04-30',
+                    age: 15,
+                    gender: 'Female',
+                    bloodGroup: 'A-',
+                    phone: '+91 98765 43215',
+                    address: 'Dwaraka Nagar 3rd Lane',
+                    emergencyContact: '+91 98765 77777',
+                    joiningDate: '20 January 2026',
+                    belt: 'White Belt 10th Kyu',
+                    beltLevel: 1,
+                    beltColor: '#94A3B8',
+                    beltHistory: 'White (Jan)',
+                    batch: 'Batch 1 (Morning 6-8 AM)',
+                    batchId: 'BATCH-001',
+                    coach: 'Renshi V. Surya',
+                    trainingPrograms: 'Regular Karate-Do',
+                    trainingDays: 'Monday to Saturday',
+                    fatherName: 'M. K. Nair',
+                    motherName: 'Bindu Nair',
+                    parentEmail: 'nair.mk@gmail.com',
+                    parentPhone: '+91 98765 77777',
+                    occupation: 'Professor',
+                    status: 'ACTIVE',
+                    admission: true,
+                    uniform: true,
+                    monthsPaid: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
+                    medicalNotes: 'Cleared for all basic activities.',
+                    requests: []
+                },
+                {
+                    id: 'ST-2026-007',
+                    name: 'Siddharth Rao',
+                    username: 'sid.rao',
+                    email: 'sid.rao@gmail.com',
+                    dob: '2006-12-04',
+                    age: 19,
+                    gender: 'Male',
+                    bloodGroup: 'B+',
+                    phone: '+91 98765 43216',
+                    address: 'Madhurawada IT SEZ Road',
+                    emergencyContact: '+91 98765 88888',
+                    joiningDate: '01 January 2026',
+                    belt: 'Blue Belt 4th Kyu',
+                    beltLevel: 5,
+                    beltColor: '#2563EB',
+                    beltHistory: 'White → Yellow → Green → Blue',
+                    batch: 'Batch 3 (Evening 6-8 PM)',
+                    batchId: 'BATCH-003',
+                    coach: 'Grandmaster Shihan Brucelee Raj',
+                    trainingPrograms: 'Regular Karate-Do, Conditioning, Weapon Kobudo',
+                    trainingDays: 'Monday to Saturday',
+                    fatherName: 'T. V. Rao',
+                    motherName: 'T. Lalitha',
+                    parentEmail: 'rao.tv@gmail.com',
+                    parentPhone: '+91 98765 88888',
+                    occupation: 'Architect',
+                    status: 'ACTIVE',
+                    admission: true,
+                    uniform: true,
+                    monthsPaid: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
+                    medicalNotes: 'Combat cleared.',
+                    requests: []
+                },
+                {
+                    id: 'ST-2026-008',
+                    name: 'Deepika Joshi',
+                    username: 'deepika.j',
+                    email: 'deepika.j@gmail.com',
+                    dob: '2010-07-15',
+                    age: 16,
+                    gender: 'Female',
+                    bloodGroup: 'O+',
+                    phone: '+91 98765 43217',
+                    address: 'Lawsons Bay Colony',
+                    emergencyContact: '+91 98765 99999',
+                    joiningDate: '02 February 2026',
+                    belt: 'Green Belt 6th Kyu',
+                    beltLevel: 4,
+                    beltColor: '#16A34A',
+                    beltHistory: 'White → Yellow → Green',
+                    batch: 'Batch 2 (Junior 5-6 PM)',
+                    batchId: 'BATCH-002',
+                    coach: 'Sensei Rajesh Kumar',
+                    trainingPrograms: 'Regular Karate-Do, Self Defence',
+                    trainingDays: 'Monday to Saturday',
+                    fatherName: 'Sunil Joshi',
+                    motherName: 'Padma Joshi',
+                    parentEmail: 'joshi.sunil@gmail.com',
+                    parentPhone: '+91 98765 99999',
+                    occupation: 'Chartered Accountant',
+                    status: 'ACTIVE',
+                    admission: true,
+                    uniform: true,
+                    monthsPaid: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
+                    medicalNotes: 'Fit.',
+                    requests: []
+                },
+                {
+                    id: 'ST-2026-009',
+                    name: 'Manoj Kumar',
+                    username: 'manoj.k',
+                    email: 'manoj.k@gmail.com',
+                    dob: '2008-01-20',
+                    age: 18,
+                    gender: 'Male',
+                    bloodGroup: 'AB+',
+                    phone: '+91 98765 43218',
+                    address: 'Kurmannapalem Steel City',
+                    emergencyContact: '+91 98765 11111',
+                    joiningDate: '01 January 2026',
+                    belt: 'Brown Belt 2nd Kyu',
+                    beltLevel: 6,
+                    beltColor: '#78350F',
+                    beltHistory: 'White → Yellow → Green → Blue → Brown',
+                    batch: 'Batch 3 (Evening 6-8 PM)',
+                    batchId: 'BATCH-003',
+                    coach: 'Grandmaster Shihan Brucelee Raj',
+                    trainingPrograms: 'Regular Karate-Do, Weapon Kobudo, Self Defence',
+                    trainingDays: 'Monday to Saturday',
+                    fatherName: 'V. Manoj Sr.',
+                    motherName: 'V. Lakshmi',
+                    parentEmail: 'manoj.sr@gmail.com',
+                    parentPhone: '+91 98765 11111',
+                    occupation: 'Steel Plant Executive',
+                    status: 'ACTIVE',
+                    admission: true,
+                    uniform: true,
+                    monthsPaid: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
+                    medicalNotes: 'Full combat clearance.',
+                    requests: []
+                },
+                {
+                    id: 'ST-2026-010',
+                    name: 'Pooja Hegde',
+                    username: 'pooja.h',
+                    email: 'pooja.h@gmail.com',
+                    dob: '2011-09-09',
+                    age: 15,
+                    gender: 'Female',
+                    bloodGroup: 'B+',
+                    phone: '+91 98765 43219',
+                    address: 'Siripuram Towers',
+                    emergencyContact: '+91 98765 22221',
+                    joiningDate: '15 January 2026',
+                    belt: 'Yellow Belt 8th Kyu',
+                    beltLevel: 2,
+                    beltColor: '#EAB308',
+                    beltHistory: 'White → Yellow',
+                    batch: 'Batch 1 (Morning 6-8 AM)',
+                    batchId: 'BATCH-001',
+                    coach: 'Renshi V. Surya',
+                    trainingPrograms: 'Regular Karate-Do',
+                    trainingDays: 'Monday to Saturday',
+                    fatherName: 'N. Hegde',
+                    motherName: 'S. Hegde',
+                    parentEmail: 'hegde.n@gmail.com',
+                    parentPhone: '+91 98765 22221',
+                    occupation: 'Doctor',
+                    status: 'ACTIVE',
+                    admission: true,
+                    uniform: true,
+                    monthsPaid: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
+                    medicalNotes: 'Fit.',
+                    requests: []
+                },
+                {
+                    id: 'ST-2026-011',
+                    name: 'Aditya Roy',
+                    username: 'aditya.roy',
+                    email: 'aditya.roy@gmail.com',
+                    dob: '2012-06-18',
+                    age: 14,
+                    gender: 'Male',
+                    bloodGroup: 'O+',
+                    phone: '+91 98765 43220',
+                    address: 'Pedda Waltair Beach Rd',
+                    emergencyContact: '+91 98765 33334',
+                    joiningDate: '01 February 2026',
+                    belt: 'Orange Belt 7th Kyu',
+                    beltLevel: 3,
+                    beltColor: '#F97316',
+                    beltHistory: 'White → Orange',
+                    batch: 'Batch 2 (Junior 5-6 PM)',
+                    batchId: 'BATCH-002',
+                    coach: 'Sensei Rajesh Kumar',
+                    trainingPrograms: 'Regular Karate-Do, Physical Conditioning',
+                    trainingDays: 'Monday to Saturday',
+                    fatherName: 'Subir Roy',
+                    motherName: 'Mousumi Roy',
+                    parentEmail: 'roy.subir@gmail.com',
+                    parentPhone: '+91 98765 33334',
+                    occupation: 'Naval Architect',
+                    status: 'ACTIVE',
+                    admission: true,
+                    uniform: true,
+                    monthsPaid: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
+                    medicalNotes: 'Fit.',
+                    requests: []
+                },
+                {
+                    id: 'ST-2026-012',
+                    name: 'Neha Gupta',
+                    username: 'neha.gupta',
+                    email: 'neha.gupta@gmail.com',
+                    dob: '2011-02-14',
+                    age: 15,
+                    gender: 'Female',
+                    bloodGroup: 'A+',
+                    phone: '+91 98765 43221',
+                    address: 'Asilmetta Junction',
+                    emergencyContact: '+91 98765 44445',
+                    joiningDate: '10 February 2026',
+                    belt: 'White Belt 10th Kyu',
+                    beltLevel: 1,
+                    beltColor: '#94A3B8',
+                    beltHistory: 'White (Feb)',
+                    batch: 'Batch 1 (Morning 6-8 AM)',
+                    batchId: 'BATCH-001',
+                    coach: 'Renshi V. Surya',
+                    trainingPrograms: 'Regular Karate-Do',
+                    trainingDays: 'Monday to Saturday',
+                    fatherName: 'Rajeev Gupta',
+                    motherName: 'Aarti Gupta',
+                    parentEmail: 'gupta.rajeev@gmail.com',
+                    parentPhone: '+91 98765 44445',
+                    occupation: 'Merchant Navy Captain',
+                    status: 'ACTIVE',
+                    admission: true,
+                    uniform: true,
+                    monthsPaid: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
+                    medicalNotes: 'Fit.',
+                    requests: []
+                }
+            ],
+
+            // Verification Transactions Queue
+            payments: [
+                { id: 'PAY-101', studentId: 'ST-2026-003', studentName: 'Rohan Verma', category: 'Regular Karate Monthly Fee - Aug 2026', month: 'Aug', amount: 2000, utr: 'UPI491823912831', date: '24 Aug 2026', status: 'PENDING' },
+                { id: 'PAY-102', studentId: 'ST-2026-005', studentName: 'Vikram Singh', category: 'Regular Karate Monthly Fee - Aug 2026', month: 'Aug', amount: 2000, utr: 'UPI908123712894', date: '25 Aug 2026', status: 'PENDING' },
+                { id: 'PAY-100', studentId: 'ST-2026-001', studentName: 'Arun Kumar', category: 'Regular Karate Monthly Fee - Aug 2026', month: 'Aug', amount: 2000, utr: 'UPI771823912811', date: '01 Aug 2026', status: 'PAID' }
+            ]
+        };
+
+        // ---------------- USER AUTHENTICATION & LOGIN FLOWS ----------------
+        function openAuthModal() {
+            const modal = document.getElementById('auth-modal');
+            if (modal) modal.style.display = 'flex';
+        }
+        function closeAuthModal() {
+            const modal = document.getElementById('auth-modal');
+            if (modal) modal.style.display = 'none';
+        }
+        function switchAuthTab(tab) {
+            const expanded = document.getElementById('auth-expanded-forms');
+            if (expanded) expanded.style.display = 'block';
+
+            const signinBtn = document.getElementById('auth-tab-signin-btn');
+            const registerBtn = document.getElementById('auth-tab-register-btn');
+            const forgotBtn = document.getElementById('auth-tab-forgot-btn');
+
+            if (signinBtn) signinBtn.classList.toggle('active', tab === 'signin');
+            if (registerBtn) registerBtn.classList.toggle('active', tab === 'register');
+            if (forgotBtn) forgotBtn.classList.toggle('active', tab === 'forgot');
+
+            const viewSignin = document.getElementById('auth-view-signin');
+            const viewRegister = document.getElementById('auth-view-register');
+            const viewForgot = document.getElementById('auth-view-forgot');
+
+            if (viewSignin) viewSignin.style.display = (tab === 'signin') ? 'block' : 'none';
+            if (viewRegister) viewRegister.style.display = (tab === 'register') ? 'block' : 'none';
+            if (viewForgot) viewForgot.style.display = (tab === 'forgot') ? 'block' : 'none';
+
+            // Ensure modal is visible
+            openAuthModal();
+        }
+
+        function quickLogin(roleType) {
+            if (roleType === 'admin') {
+                document.getElementById('auth-email-input').value = 'admin@broma.com';
+                document.getElementById('auth-role-select').value = 'admin';
+            } else if (roleType === 'coach') {
+                document.getElementById('auth-email-input').value = 'surya.sensei@broma.com';
+                document.getElementById('auth-role-select').value = 'coach';
+            } else if (roleType === 'parent') {
+                document.getElementById('auth-email-input').value = 'ramesh.kumar@gmail.com';
+                document.getElementById('auth-role-select').value = 'student';
+            } else if (roleType === 'student') {
+                document.getElementById('auth-email-input').value = 'arun.kumar@gmail.com';
+                document.getElementById('auth-role-select').value = 'student';
+            }
+            performAuthSignIn();
+        }
+
+        function performAuthSignIn() {
+            const role = document.getElementById('auth-role-select').value;
+            const email = document.getElementById('auth-email-input').value.trim();
+
+            closeAuthModal();
+
+            if (role === 'admin') {
+                setRole('admin', document.querySelectorAll('.role-btn')[0]);
+                triggerToast('✓ Authenticated as Administrator (Grandmaster Shihan Brucelee Raj)');
+            } else if (role === 'coach') {
+                setRole('coach', document.querySelectorAll('.role-btn')[1]);
+                triggerToast('✓ Authenticated as Sensei / Coach (Renshi V. Surya)');
+            } else {
+                setRole('student', document.querySelectorAll('.role-btn')[2]);
+                if (email.includes('diya')) {
+                    switchActiveStudentChild('ST-2026-002');
+                } else {
+                    switchActiveStudentChild('ST-2026-001');
+                }
+                triggerToast(`✓ Authenticated Student / Family Portal (${email})`);
+            }
+        }
+
+        function performAuthRegister() {
+            const name = document.getElementById('reg-fullname').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const phone = document.getElementById('reg-phone').value.trim();
+
+            if (!name || !email) {
+                alert('Please enter Name and Email Address');
+                return;
+            }
+
+            const newId = 'ST-2026-0' + (DB.students.length + 1).toString().padStart(2, '0');
+            DB.students.push({
+                id: newId,
+                name: name,
+                username: name.toLowerCase().replace(/\s+/g, '.'),
+                email: email,
+                dob: '2010-01-01',
+                age: 16,
+                gender: 'Other',
+                bloodGroup: 'O+',
+                phone: phone || '+91 98765 00000',
+                address: 'Academy Central Dojang Zone',
+                emergencyContact: phone || '+91 98765 00000',
+                joiningDate: '25 August 2026',
+                belt: 'White Belt 10th Kyu',
+                beltLevel: 1,
+                beltColor: '#94A3B8',
+                beltHistory: 'White (Aug)',
+                batch: 'Batch 1 (Morning 6-8 AM)',
+                batchId: 'BATCH-001',
+                coach: 'Renshi V. Surya',
+                trainingPrograms: 'Regular Karate-Do',
+                trainingDays: 'Monday to Saturday',
+                fatherName: 'Guardian',
+                motherName: 'Guardian',
+                parentEmail: email,
+                parentPhone: phone,
+                occupation: 'Parent',
+                status: 'ACTIVE',
+                admission: true,
+                uniform: true,
+                monthsPaid: ['Aug'],
+                medicalNotes: 'New enrollee. Cleared.',
+                requests: []
+            });
+
+            closeAuthModal();
+            DB.activeStudentId = newId;
+            setRole('student', document.querySelectorAll('.role-btn')[2]);
+            triggerToast(`✓ New Profile Registered & Logged in: ${name} (${newId})`);
+        }
+
+        function performAuthReset() {
+            const email = document.getElementById('forgot-id-input').value.trim();
+            if (!email) {
+                alert('Please enter your email address');
+                return;
+            }
+            closeAuthModal();
+            triggerToast(`✓ Temporary Reset PIN sent to ${email}. Default access active.`);
+        }
+
+        // ---------------- ADMIN MASTER STUDENT EDIT MODAL ----------------
+        function openAdminEditModal(studentId) {
+            const stu = DB.students.find(s => s.id === studentId);
+            if (!stu) return;
+
+            document.getElementById('edit-stu-id').value = stu.id;
+            document.getElementById('admin-edit-title-name').innerText = `${stu.name} (${stu.id})`;
+            document.getElementById('edit-stu-userid').value = stu.id;
+            document.getElementById('edit-stu-fullname').value = stu.name;
+            document.getElementById('edit-stu-username').value = stu.username || stu.name.toLowerCase().replace(/\s+/g, '.');
+            document.getElementById('edit-stu-email').value = stu.email;
+            document.getElementById('edit-stu-phone').value = stu.phone;
+            document.getElementById('edit-stu-status').value = stu.status || 'ACTIVE';
+
+            document.getElementById('edit-stu-belt').value = stu.belt;
+            document.getElementById('edit-stu-beltlevel').value = stu.beltLevel || 1;
+            document.getElementById('edit-stu-batch').value = stu.batch;
+            document.getElementById('edit-stu-coach').value = stu.coach || 'Grandmaster Shihan Brucelee Raj';
+            document.getElementById('edit-stu-programs').value = stu.trainingPrograms || 'Regular Karate-Do';
+
+            document.getElementById('edit-stu-dob').value = stu.dob || '2008-01-01';
+            document.getElementById('edit-stu-gender').value = stu.gender || 'Male';
+            document.getElementById('edit-stu-blood').value = stu.bloodGroup || 'O+';
+            document.getElementById('edit-stu-father').value = stu.fatherName || '';
+            document.getElementById('edit-stu-mother').value = stu.motherName || '';
+            document.getElementById('edit-stu-parent-email').value = stu.parentEmail || '';
+            document.getElementById('edit-stu-emergency').value = stu.emergencyContact || '';
+            document.getElementById('edit-stu-occupation').value = stu.occupation || '';
+            document.getElementById('edit-stu-address').value = stu.address || '';
+
+            document.getElementById('edit-stu-admission').value = stu.admission ? 'true' : 'false';
+            document.getElementById('edit-stu-uniform').value = stu.uniform ? 'true' : 'false';
+
+            document.getElementById('admin-student-edit-modal').style.display = 'flex';
+        }
+
+        function closeAdminEditModal() {
+            document.getElementById('admin-student-edit-modal').style.display = 'none';
+        }
+
+        function saveAdminStudentEdit() {
+            const sid = document.getElementById('edit-stu-id').value;
+            const stu = DB.students.find(s => s.id === sid);
+            if (!stu) return;
+
+            stu.name = document.getElementById('edit-stu-fullname').value.trim();
+            stu.username = document.getElementById('edit-stu-username').value.trim();
+            stu.email = document.getElementById('edit-stu-email').value.trim();
+            stu.phone = document.getElementById('edit-stu-phone').value.trim();
+            stu.status = document.getElementById('edit-stu-status').value;
+
+            stu.belt = document.getElementById('edit-stu-belt').value;
+            stu.beltLevel = parseInt(document.getElementById('edit-stu-beltlevel').value) || 1;
+            stu.beltColor = stu.belt.includes('White') ? '#94A3B8' : (stu.belt.includes('Yellow') ? '#EAB308' : (stu.belt.includes('Orange') ? '#F97316' : (stu.belt.includes('Green') ? '#16A34A' : (stu.belt.includes('Blue') ? '#2563EB' : (stu.belt.includes('Brown') ? '#78350F' : '#0F172A')))));
+            stu.batch = document.getElementById('edit-stu-batch').value;
+            stu.coach = document.getElementById('edit-stu-coach').value;
+            stu.trainingPrograms = document.getElementById('edit-stu-programs').value;
+
+            stu.dob = document.getElementById('edit-stu-dob').value;
+            stu.gender = document.getElementById('edit-stu-gender').value;
+            stu.bloodGroup = document.getElementById('edit-stu-blood').value;
+            stu.fatherName = document.getElementById('edit-stu-father').value;
+            stu.motherName = document.getElementById('edit-stu-mother').value;
+            stu.parentEmail = document.getElementById('edit-stu-parent-email').value;
+            stu.emergencyContact = document.getElementById('edit-stu-emergency').value;
+            stu.occupation = document.getElementById('edit-stu-occupation').value;
+            stu.address = document.getElementById('edit-stu-address').value;
+
+            stu.admission = (document.getElementById('edit-stu-admission').value === 'true');
+            stu.uniform = (document.getElementById('edit-stu-uniform').value === 'true');
+
+            closeAdminEditModal();
+            renderAllViews();
+            triggerToast(`✓ SQLite Room DB updated for ${stu.name} (${stu.id})`);
+        }
+
+        function deleteStudentRecord() {
+            const sid = document.getElementById('edit-stu-id').value;
+            if (!confirm(`Are you sure you want to delete trainee ${sid}?`)) return;
+
+            DB.students = DB.students.filter(s => s.id !== sid);
+            closeAdminEditModal();
+            renderAllViews();
+            triggerToast(`🗑️ Trainee ${sid} removed from database`);
+        }
+
+        // ---------------- STUDENT SELF EDIT & REQUEST MODALS ----------------
+        function openStudentEditSelfModal() {
+            const stu = DB.students.find(s => s.id === DB.activeStudentId) || DB.students[0];
+            document.getElementById('self-edit-phone').value = stu.phone;
+            document.getElementById('self-edit-email').value = stu.email;
+            document.getElementById('self-edit-address').value = stu.address;
+            document.getElementById('self-edit-emergency').value = stu.emergencyContact;
+            document.getElementById('student-edit-self-modal').style.display = 'flex';
+        }
+        function closeStudentEditSelfModal() {
+            document.getElementById('student-edit-self-modal').style.display = 'none';
+        }
+        function saveStudentSelfEdit() {
+            const stu = DB.students.find(s => s.id === DB.activeStudentId) || DB.students[0];
+            stu.phone = document.getElementById('self-edit-phone').value.trim();
+            stu.email = document.getElementById('self-edit-email').value.trim();
+            stu.address = document.getElementById('self-edit-address').value.trim();
+            stu.emergencyContact = document.getElementById('self-edit-emergency').value.trim();
+
+            closeStudentEditSelfModal();
+            renderAllViews();
+            triggerToast('✓ Your contact profile has been saved.');
+        }
+
+        function openStudentRequestModal() {
+            document.getElementById('student-request-modal').style.display = 'flex';
+        }
+        function closeStudentRequestModal() {
+            document.getElementById('student-request-modal').style.display = 'none';
+        }
+        function submitOfficialStudentRequest() {
+            const stu = DB.students.find(s => s.id === DB.activeStudentId) || DB.students[0];
+            const type = document.getElementById('req-type').value;
+            const val = document.getElementById('req-val').value.trim();
+            const reason = document.getElementById('req-reason').value.trim();
+
+            if (!val || !reason) {
+                alert('Please fill out the requested change value and reason');
+                return;
+            }
+
+            const reqId = 'REQ-2026-' + Math.floor(100 + Math.random() * 900);
+            if (!stu.requests) stu.requests = [];
+            stu.requests.unshift({
+                id: reqId,
+                type: type,
+                from: type === 'Belt Update' ? stu.belt : (type === 'Batch Transfer' ? stu.batch : 'Current Profile'),
+                to: val,
+                reason: reason,
+                status: 'PENDING'
+            });
+
+            closeStudentRequestModal();
+            renderAllViews();
+            triggerToast(`✓ Official Request ${reqId} Submitted to Shihan Brucelee Raj`);
+        }
+
+        // ---------------- DATABASE SCHEMA INSPECTOR & SQL SIMULATOR ----------------
+        function inspectTable(tbl) {
+            const container = document.getElementById('db-table-output-container');
+            if (!container) return;
+
+            let html = '';
+            if (tbl === 'users') {
+                html = `
+                    <div style="font-size:12px; font-weight:800; color:var(--text-navy); margin-bottom:6px;">TABLE: <code>users</code> (Entity: UserAccountEntity • Count: ${DB.students.length})</div>
+                    <table>
+                        <thead>
+                            <tr><th>userId</th><th>fullName</th><th>role</th><th>currentBelt</th><th>batchName</th><th>phone</th><th>bloodGroup</th><th>parentEmail</th><th>status</th></tr>
+                        </thead>
+                        <tbody>
+                            ${DB.students.map(s => `
+                                <tr>
+                                    <td><code>${s.id}</code></td>
+                                    <td><strong>${s.name}</strong></td>
+                                    <td>STUDENT</td>
+                                    <td>${s.belt}</td>
+                                    <td>${s.batch}</td>
+                                    <td>${s.phone}</td>
+                                    <td>${s.bloodGroup}</td>
+                                    <td>${s.parentEmail}</td>
+                                    <td><span class="status-chip success">${s.status}</span></td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+            } else if (tbl === 'batches') {
+                html = `
+                    <div style="font-size:12px; font-weight:800; color:var(--text-navy); margin-bottom:6px;">TABLE: <code>batches</code> (Entity: BatchEntity • Count: 6)</div>
+                    <table>
+                        <thead>
+                            <tr><th>batchId</th><th>batchName</th><th>timing</th><th>days</th><th>assignedCoach</th><th>capacity</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><code>BATCH-001</code></td><td>Morning General Karate</td><td>06:00 AM – 08:00 AM</td><td>Mon to Sat</td><td>Renshi V. Surya (5th Dan)</td><td>30</td></tr>
+                            <tr><td><code>BATCH-002</code></td><td>Evening Junior Cadets</td><td>05:00 PM – 06:00 PM</td><td>Mon to Sat</td><td>Sensei Rajesh Kumar (3rd Dan)</td><td>25</td></tr>
+                            <tr><td><code>BATCH-003</code></td><td>Evening Advanced & Dan</td><td>06:00 PM – 08:00 PM</td><td>Mon to Sat</td><td>Grandmaster Shihan Brucelee Raj</td><td>25</td></tr>
+                            <tr><td><code>BATCH-004</code></td><td>Weekend Weapons Kobudo</td><td>07:00 AM – 10:00 AM</td><td>Sat & Sun</td><td>Grandmaster Shihan Brucelee Raj</td><td>20</td></tr>
+                            <tr><td><code>BATCH-005</code></td><td>Women Practical Self Defence</td><td>04:00 PM – 05:00 PM</td><td>Tue, Thu, Sat</td><td>Renshi V. Surya</td><td>20</td></tr>
+                            <tr><td><code>BATCH-006</code></td><td>Elite Kumite Sparring Squad</td><td>08:00 PM – 09:30 PM</td><td>Mon, Wed, Fri</td><td>Grandmaster Shihan Brucelee Raj</td><td>15</td></tr>
+                        </tbody>
+                    </table>
+                `;
+            } else if (tbl === 'payment_records') {
+                html = `
+                    <div style="font-size:12px; font-weight:800; color:var(--text-navy); margin-bottom:6px;">TABLE: <code>payment_records</code> (Entity: PaymentRecordEntity • Count: ${DB.payments.length})</div>
+                    <table>
+                        <thead>
+                            <tr><th>paymentId</th><th>studentId</th><th>studentName</th><th>category</th><th>amount</th><th>utrReference</th><th>status</th></tr>
+                        </thead>
+                        <tbody>
+                            ${DB.payments.map(p => `
+                                <tr>
+                                    <td><code>${p.id}</code></td>
+                                    <td>${p.studentId}</td>
+                                    <td><strong>${p.studentName}</strong></td>
+                                    <td>${p.category}</td>
+                                    <td>₹${p.amount.toLocaleString('en-IN')}</td>
+                                    <td><code>${p.utr}</code></td>
+                                    <td><span class="status-chip ${p.status === 'PAID' ? 'success' : 'warning'}">${p.status}</span></td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+            } else if (tbl === 'student_requests') {
+                html = `
+                    <div style="font-size:12px; font-weight:800; color:var(--text-navy); margin-bottom:6px;">TABLE: <code>student_requests</code> (Entity: StudentRequestEntity)</div>
+                    <table>
+                        <thead>
+                            <tr><th>requestId</th><th>studentId</th><th>requestType</th><th>currentValue</th><th>requestedValue</th><th>status</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><code>REQ-2026-081</code></td><td>ST-2026-001</td><td>Belt Update</td><td>Brown Belt 3rd Kyu</td><td>Black Belt 1st Dan (Shodan)</td><td><span class="status-chip warning">PENDING</span></td></tr>
+                            <tr><td><code>REQ-2026-082</code></td><td>ST-2026-003</td><td>Batch Transfer</td><td>Batch 2 (Junior)</td><td>Batch 3 (Evening Advanced)</td><td><span class="status-chip success">APPROVED</span></td></tr>
+                        </tbody>
+                    </table>
+                `;
+            } else {
+                html = `
+                    <div style="font-size:12px; font-weight:800; color:var(--text-navy); margin-bottom:6px;">TABLE: <code>${tbl}</code></div>
+                    <p style="font-size:12.5px; color:var(--text-slate);">Loaded normalized Room entity schema with active SQLite indexes.</p>
+                `;
+            }
+
+            container.innerHTML = html;
+        }
+
+        function runSqlSimulator() {
+            triggerToast('✓ SQL Query executed successfully against Room Database in-memory cache.');
+            inspectTable('users');
+        }
+
+        // ---------------- MODAL MANAGEMENT ----------------
+        function openPaymentModal() {
+            document.getElementById('payment-modal').style.display = 'flex';
+        }
+        function closePaymentModal() {
+            document.getElementById('payment-modal').style.display = 'none';
+        }
+        function updateModalAmount() {
+            const cat = document.getElementById('modal-fee-cat').value;
+            let amt = 2000;
+            if (cat.includes('1-Day')) amt = 4999;
+            else if (cat.includes('3-Days')) amt = 9999;
+            else if (cat.includes('1-Week')) amt = 14999;
+            else if (cat.includes('Grading')) amt = 1500;
+            document.getElementById('modal-amount').value = amt;
+        }
+
+        function submitPayment() {
+            const cat = document.getElementById('modal-fee-cat').value;
+            const amt = parseFloat(document.getElementById('modal-amount').value);
+            const utr = document.getElementById('modal-utr').value.trim();
+            const curStu = DB.students.find(s => s.id === DB.activeStudentId) || DB.students[0];
+
+            if (!utr) {
+                alert('Please enter a valid Transaction UTR reference number');
+                return;
+            }
+
+            const newPay = {
+                id: 'PAY-' + Math.floor(1000 + Math.random() * 9000),
+                studentId: curStu.id,
+                studentName: curStu.name,
+                category: cat,
+                month: cat.includes('Aug') ? 'Aug' : (cat.includes('Sep') ? 'Sep' : 'Camp'),
+                amount: amt,
+                utr: utr,
+                date: '25 Aug 2026',
+                status: 'PENDING'
+            };
+
+            DB.payments.unshift(newPay);
+            closePaymentModal();
+            renderAllViews();
+            triggerToast('✓ Payment submitted for Admin Verification!');
+        }
+
+        function openStudentModal() {
+            document.getElementById('student-modal').style.display = 'flex';
+        }
+        function closeStudentModal() {
+            document.getElementById('student-modal').style.display = 'none';
+        }
+        function submitNewStudent() {
+            const name = document.getElementById('new-stu-name').value.trim();
+            const father = document.getElementById('new-stu-father').value.trim();
+            const belt = document.getElementById('new-stu-belt').value;
+            const batch = document.getElementById('new-stu-batch').value;
+            const phone = document.getElementById('new-stu-phone').value.trim();
+
+            if (!name) {
+                alert('Please enter student full name');
+                return;
+            }
+
+            const newId = 'ST-2026-0' + (DB.students.length + 1).toString().padStart(2, '0');
+            DB.students.push({
+                id: newId,
+                name: name,
+                username: name.toLowerCase().replace(/\s+/g, '.'),
+                email: `${name.toLowerCase().replace(/\s+/g, '.')}@gmail.com`,
+                dob: '2010-01-01',
+                age: 16,
+                gender: 'Male',
+                bloodGroup: 'O+',
+                belt: belt,
+                beltLevel: 1,
+                beltColor: belt.includes('White') ? '#94A3B8' : (belt.includes('Yellow') ? '#EAB308' : '#16A34A'),
+                beltHistory: `${belt.split(' ')[0]} (Aug)`,
+                batch: batch,
+                batchId: 'BATCH-001',
+                coach: 'Renshi V. Surya',
+                phone: phone || '+91 98000 00000',
+                address: 'Visakhapatnam Dojo Zone',
+                emergencyContact: phone || '+91 98000 00000',
+                joiningDate: '25 August 2026',
+                trainingPrograms: 'Regular Karate-Do',
+                trainingDays: 'Monday to Saturday',
+                fatherName: father || 'Guardian',
+                motherName: 'Mother',
+                parentEmail: `${name.toLowerCase().replace(/\s+/g, '.')}@gmail.com`,
+                parentPhone: phone || '+91 98000 00000',
+                occupation: 'Parent',
+                status: 'ACTIVE',
+                admission: true,
+                uniform: true,
+                monthsPaid: ['Aug'],
+                medicalNotes: 'Fit.',
+                requests: []
+            });
+
+            closeStudentModal();
+            renderAllViews();
+            triggerToast(`✓ Student ${name} Registered successfully (${newId})`);
+        }
+
+        // ---------------- CHAT MESSAGES ----------------
+        function sendAdminChat() {
+            const input = document.getElementById('admin-chat-input');
+            const txt = input.value.trim();
+            if (!txt) return;
+
+            const box = document.getElementById('admin-chat-messages');
+            box.innerHTML += `<div style="background:#EFF6FF; border:1px solid #BFDBFE; padding:12px; border-radius:10px; align-self:flex-end;"><strong>Shihan Brucelee Raj:</strong> ${txt}</div>`;
+            
+            // Mirror to student chat
+            const stuBox = document.getElementById('student-chat-messages');
+            if (stuBox) stuBox.innerHTML += `<div style="background:var(--secondary-bg); padding:12px; border-radius:10px; align-self:flex-start;"><strong>Shihan Brucelee Raj:</strong> ${txt}</div>`;
+            
+            input.value = '';
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function sendStudentChat() {
+            const input = document.getElementById('student-chat-input');
+            const txt = input.value.trim();
+            if (!txt) return;
+
+            const stu = DB.students.find(s => s.id === DB.activeStudentId) || DB.students[0];
+            const box = document.getElementById('student-chat-messages');
+            box.innerHTML += `<div style="background:#EFF6FF; border:1px solid #BFDBFE; padding:12px; border-radius:10px; align-self:flex-end;"><strong>${stu.name}:</strong> ${txt}</div>`;
+            
+            // Mirror to admin chat
+            const adminBox = document.getElementById('admin-chat-messages');
+            if (adminBox) adminBox.innerHTML += `<div style="background:var(--secondary-bg); padding:12px; border-radius:10px; align-self:flex-start;"><strong>${stu.name} (${stu.id}):</strong> ${txt}</div>`;
+            
+            input.value = '';
+            box.scrollTop = box.scrollHeight;
+        }
+
+        // ---------------- TOAST NOTIFICATION ----------------
+        function triggerToast(msg) {
+            const toast = document.getElementById('toast-bar');
+            document.getElementById('toast-text').innerText = msg;
+            toast.style.display = 'flex';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3200);
+        }
+
+        function syncAllPortals() {
+            renderAllViews();
+            triggerToast('🔄 All Portals & Data Stores Synchronized');
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderAllViews();
+        });
+    </script>
+</body>
+</html>
