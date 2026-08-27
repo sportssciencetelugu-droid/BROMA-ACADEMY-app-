@@ -732,21 +732,21 @@
     <aside class="sidebar" id="app-sidebar">
         <div class="sidebar-header">
             <div class="academy-profile-badge">
-                <div class="broma-crest">B</div>
+                <div class="broma-crest" id="sidebar-crest-letter">B</div>
                 <div class="header-title-box">
-                    <h3 id="sidebar-header-title">ADMIN CONTROL</h3>
-                    <p id="sidebar-user-name">Shihan Brucelee Raj</p>
+                    <h3 id="sidebar-header-title">BROMA PORTAL</h3>
+                    <p id="sidebar-user-name">Authentication Required</p>
                 </div>
             </div>
         </div>
 
-        <!-- Role Selector Switcher -->
+        <!-- Role Selector Switcher (Enabled after authentication or triggers auth for respective role) -->
         <div class="role-switch-container">
-            <div class="role-switch-label">SELECT PORTAL (3-IN-1)</div>
+            <div class="role-switch-label">SWITCH PORTAL (AUTHENTICATED)</div>
             <div class="role-buttons-row">
-                <button class="role-btn active" onclick="setRole('admin', this)">🛡️ Admin</button>
+                <button class="role-btn" onclick="setRole('admin', this)">🛡️ Admin</button>
                 <button class="role-btn" onclick="setRole('coach', this)">🥋 Coach</button>
-                <button class="role-btn" onclick="setRole('student', this)">🏅 Student</button>
+                <button class="role-btn active" onclick="setRole('student', this)">🏅 Student</button>
             </div>
         </div>
 
@@ -834,13 +834,14 @@
             </div>
 
             <div class="app-bar-right">
-                <button class="btn-outline-neutral" onclick="openAuthModal()">🔐 Sign In / Auth</button>
-                <button class="btn-outline-neutral" onclick="syncAllPortals()">🔄 Sync</button>
+                <button id="top-bar-auth-btn" class="btn-fill-primary" style="padding:6px 12px; font-size:12px; font-weight:700;" onclick="openAuthModal()">🔐 Sign In</button>
+                <button id="top-bar-signout-btn" class="btn-outline-neutral" style="display:none; padding:6px 12px; font-size:12px; font-weight:700; color:#DC2626; border-color:#FECACA;" onclick="performSignOut()">🚪 Sign Out</button>
+                <button class="btn-outline-neutral" style="padding:6px 12px; font-size:12px;" onclick="syncAllPortals()">🔄 Sync</button>
                 <div class="user-chip" onclick="openAuthModal()" style="cursor: pointer;" title="Click to view User Auth / Switch profile">
-                    <div class="user-avatar-round" id="user-avatar-letter">A</div>
+                    <div class="user-avatar-round" id="user-avatar-letter">?</div>
                     <div class="user-meta-col">
-                        <span class="user-name-txt" id="top-user-name">Grandmaster Shihan Brucelee Raj</span>
-                        <span class="user-role-txt" id="top-user-role">Head Administrator & 8th Dan</span>
+                        <span class="user-name-txt" id="top-user-name">Guest (Not Logged In)</span>
+                        <span class="user-role-txt" id="top-user-role">Click to Authenticate</span>
                     </div>
                 </div>
             </div>
@@ -1974,207 +1975,128 @@
         </div>
     </div>
 
-    <!-- ---------------- 1. USER AUTHENTICATION & LOGIN / REGISTER / FORGOT MODAL ---------------- -->
-    <div id="auth-modal" class="modal-overlay">
-        <div class="modal-card" style="max-width: 480px; padding: 24px; border-radius: 18px;">
-            <div style="text-align:center; margin-bottom:16px;">
-                <div style="display:flex; justify-content:flex-end;">
+    <!-- ---------------- 1. USER AUTHENTICATION & LOGIN / REGISTER / FORGOT MODAL (MANDATORY ACCESS GATE) ---------------- -->
+    <div id="auth-modal" class="modal-overlay" style="display: flex; background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(8px); z-index: 9999;">
+        <div class="modal-card" style="max-width: 480px; padding: 24px; border-radius: 18px; border: 1px solid #CBD5E1; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);">
+            <div style="text-align:center; margin-bottom:14px;">
+                <div id="auth-close-btn-container" style="display:none; justify-content:flex-end;">
                     <button onclick="closeAuthModal()" style="border:none; background:transparent; font-size:20px; cursor:pointer; color:var(--text-slate); line-height:1;">✕</button>
                 </div>
-                <h2 style="font-size: 22px; font-weight: 900; letter-spacing: 1px; color: var(--text-navy); margin-bottom: 6px;">BROMA ACADEMY</h2>
-                <div style="display:inline-block; border:1px solid #DBEAFE; background:#EFF6FF; color:#1D4ED8; font-size:11px; font-weight:800; padding:4px 14px; border-radius:20px; letter-spacing:0.8px; margin-bottom:8px;">
+                <div style="display:inline-flex; align-items:center; justify-content:center; width:52px; height:52px; background:linear-gradient(135deg, #1E3A8A, #2563EB); color:white; border-radius:14px; font-weight:900; font-size:24px; box-shadow:0 4px 12px rgba(37,99,235,0.3); margin-bottom:10px;">
+                    🥋
+                </div>
+                <h2 style="font-size: 22px; font-weight: 900; letter-spacing: 1px; color: var(--text-navy); margin-bottom: 4px;">BROMA ACADEMY</h2>
+                <div style="display:inline-block; border:1px solid #DBEAFE; background:#EFF6FF; color:#1D4ED8; font-size:11px; font-weight:800; padding:3px 12px; border-radius:20px; letter-spacing:0.8px; margin-bottom:6px;">
                     Train • Discipline • Achieve
                 </div>
-                <p style="font-size: 12px; color: var(--text-slate); margin: 0;">Complete Martial Arts & Dojo Management Portal</p>
+                <p style="font-size: 12px; color: var(--text-slate); margin: 0;">Sign in to access your designated role portal</p>
             </div>
 
-            <!-- ACADEMY LEADERSHIP HIERARCHY CARD (FROM OFFICIAL GOVERNING BOARD) -->
-            <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:14px; padding:14px 16px; margin-bottom:16px; box-shadow:0 1px 4px rgba(0,0,0,0.03);">
-                <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px; border-bottom:1px solid #F1F5F9; padding-bottom:8px;">
-                    <span style="font-size:18px;">🥋</span>
-                    <div>
-                        <div style="font-size:11px; font-weight:900; color:#0F172A; letter-spacing:0.5px;">ACADEMY LEADERSHIP HIERARCHY</div>
-                        <div style="font-size:10px; color:#64748B;">Official Executive Board & Governing Officials</div>
-                    </div>
-                </div>
-
-                <div style="display:flex; flex-direction:column; gap:8px;">
-                    <!-- 1. Director and Chairman -->
-                    <div style="display:flex; justify-content:space-between; align-items:center; padding:4px 0; border-bottom:1px dashed #F1F5F9;">
-                        <div style="display:flex; align-items:center; gap:8px;">
-                            <span style="font-size:15px;">🏛️</span>
-                            <div>
-                                <div style="font-size:9.5px; color:#64748B; font-weight:700; text-transform:uppercase;">Director and Chairman</div>
-                                <div style="font-size:12.5px; font-weight:800; color:#1E293B;">Ch. Sujatamutyalu</div>
-                            </div>
+            <!-- ACADEMY LEADERSHIP HIERARCHY SUMMARY BADGE -->
+            <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:10px 12px; margin-bottom:14px;">
+                <div style="display:flex; align-items:center; justify-content:space-between;">
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <span style="font-size:14px;">🏛️</span>
+                        <div>
+                            <div style="font-size:9px; color:#64748B; font-weight:800; letter-spacing:0.5px; text-transform:uppercase;">Official Academy HQ</div>
+                            <div style="font-size:11.5px; font-weight:800; color:#1E293B;">Grandmaster Shihan Brucelee Raj (8th Dan)</div>
                         </div>
-                        <span style="font-size:9px; font-weight:800; color:#2563EB; background:#EFF6FF; border:1px solid #BFDBFE; padding:2px 6px; border-radius:4px; letter-spacing:0.5px;">OFFICIAL</span>
                     </div>
-
-                    <!-- 2. Founder and President -->
-                    <div style="display:flex; justify-content:space-between; align-items:center; padding:4px 0; border-bottom:1px dashed #F1F5F9;">
-                        <div style="display:flex; align-items:center; gap:8px;">
-                            <span style="font-size:15px;">🥋</span>
-                            <div>
-                                <div style="font-size:9.5px; color:#64748B; font-weight:700; text-transform:uppercase;">Founder and President</div>
-                                <div style="font-size:12.5px; font-weight:800; color:#1E293B;">A. Tatarao</div>
-                            </div>
-                        </div>
-                        <span style="font-size:9px; font-weight:800; color:#2563EB; background:#EFF6FF; border:1px solid #BFDBFE; padding:2px 6px; border-radius:4px; letter-spacing:0.5px;">OFFICIAL</span>
-                    </div>
-
-                    <!-- 3. General Secretary -->
-                    <div style="display:flex; justify-content:space-between; align-items:center; padding:4px 0; border-bottom:1px dashed #F1F5F9;">
-                        <div style="display:flex; align-items:center; gap:8px;">
-                            <span style="font-size:15px;">📜</span>
-                            <div>
-                                <div style="font-size:9.5px; color:#64748B; font-weight:700; text-transform:uppercase;">General Secretary</div>
-                                <div style="font-size:12.5px; font-weight:800; color:#1E293B;">A. Sombabu</div>
-                            </div>
-                        </div>
-                        <span style="font-size:9px; font-weight:800; color:#2563EB; background:#EFF6FF; border:1px solid #BFDBFE; padding:2px 6px; border-radius:4px; letter-spacing:0.5px;">OFFICIAL</span>
-                    </div>
-
-                    <!-- 4. Treasurer -->
-                    <div style="display:flex; justify-content:space-between; align-items:center; padding:4px 0; border-bottom:1px dashed #F1F5F9;">
-                        <div style="display:flex; align-items:center; gap:8px;">
-                            <span style="font-size:15px;">💰</span>
-                            <div>
-                                <div style="font-size:9.5px; color:#64748B; font-weight:700; text-transform:uppercase;">Treasurer</div>
-                                <div style="font-size:12.5px; font-weight:800; color:#1E293B;">A. Sailjaraj</div>
-                            </div>
-                        </div>
-                        <span style="font-size:9px; font-weight:800; color:#2563EB; background:#EFF6FF; border:1px solid #BFDBFE; padding:2px 6px; border-radius:4px; letter-spacing:0.5px;">OFFICIAL</span>
-                    </div>
-
-                    <!-- 5. Chief Technical Director & Master Sensei -->
-                    <div style="display:flex; justify-content:space-between; align-items:center; padding:4px 0; border-bottom:1px dashed #F1F5F9;">
-                        <div style="display:flex; align-items:center; gap:8px;">
-                            <span style="font-size:15px;">🏛️</span>
-                            <div>
-                                <div style="font-size:9.5px; color:#64748B; font-weight:700; text-transform:uppercase;">Chief Technical Director & Master Sensei</div>
-                                <div style="font-size:12.5px; font-weight:800; color:#1E293B;">Shihan. BRUCELEE RAJ</div>
-                            </div>
-                        </div>
-                        <span style="font-size:9px; font-weight:800; color:#2563EB; background:#EFF6FF; border:1px solid #BFDBFE; padding:2px 6px; border-radius:4px; letter-spacing:0.5px;">OFFICIAL</span>
-                    </div>
-
-                    <!-- 6. Senior Instructor & Sparring Coach -->
-                    <div style="display:flex; justify-content:space-between; align-items:center; padding:4px 0;">
-                        <div style="display:flex; align-items:center; gap:8px;">
-                            <span style="font-size:15px;">🥋</span>
-                            <div>
-                                <div style="font-size:9.5px; color:#64748B; font-weight:700; text-transform:uppercase;">Senior Instructor & Sparring Coach</div>
-                                <div style="font-size:12.5px; font-weight:800; color:#1E293B;">Renshi. V. SURYA</div>
-                            </div>
-                        </div>
-                        <span style="font-size:9px; font-weight:800; color:#2563EB; background:#EFF6FF; border:1px solid #BFDBFE; padding:2px 6px; border-radius:4px; letter-spacing:0.5px;">OFFICIAL</span>
-                    </div>
+                    <span style="font-size:9px; font-weight:800; color:#2563EB; background:#EFF6FF; border:1px solid #BFDBFE; padding:2px 6px; border-radius:4px;">VERIFIED</span>
                 </div>
             </div>
 
-            <!-- Primary Action Buttons from Screenshot -->
-            <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
-                <button class="btn-fill-primary" style="width:100%; padding:12px; font-size:14px; font-weight:800; border-radius:10px; justify-content:center;" onclick="switchAuthTab('signin')">
-                    🔒 LOGIN TO PORTAL
-                </button>
-                <button class="btn-outline-neutral" style="width:100%; padding:11px; font-size:13px; font-weight:700; border-radius:10px; justify-content:center;" onclick="switchAuthTab('register')">
-                    👤+ Create Student Account
-                </button>
+            <!-- Auth Mode Switcher -->
+            <div id="auth-mode-selector" style="display:flex; gap:6px; background:var(--secondary-bg); padding:4px; border-radius:10px; margin-bottom:14px;">
+                <button id="auth-tab-signin-btn" class="role-btn active" style="flex:1; justify-content:center;" onclick="switchAuthTab('signin')">🔒 Sign In</button>
+                <button id="auth-tab-register-btn" class="role-btn" style="flex:1; justify-content:center;" onclick="switchAuthTab('register')">👤+ New Student</button>
+                <button id="auth-tab-forgot-btn" class="role-btn" style="flex:1; justify-content:center;" onclick="switchAuthTab('forgot')">❓ Forgot PIN</button>
             </div>
 
-            <!-- Instructors & Standards Link -->
-            <div style="text-align:center; margin-bottom:12px;">
-                <span style="font-size:11.5px; font-weight:700; color:#1E293B; cursor:pointer;" onclick="closeAuthModal(); showTab('student-instructors');">
-                    🎖️ 🥋 Academy Instructors & Standards
-                </span>
-            </div>
-
-            <div style="text-align:center;">
-                <span style="font-size:11.5px; color:var(--text-slate); cursor:pointer;" onclick="switchAuthTab('forgot')">
-                    ❓ Forgot Password?
-                </span>
-            </div>
-
-            <!-- Auth Mode Switcher (Collapsible for detailed sign in / register / forgot) -->
-            <div id="auth-expanded-forms" style="margin-top:16px; border-top:1px solid #E2E8F0; padding-top:12px; display:none;">
-                <div style="display:flex; gap:6px; background:var(--secondary-bg); padding:4px; border-radius:10px; margin-bottom:12px;">
-                    <button id="auth-tab-signin-btn" class="role-btn active" onclick="switchAuthTab('signin')">Sign In</button>
-                    <button id="auth-tab-register-btn" class="role-btn" onclick="switchAuthTab('register')">Register New</button>
-                    <button id="auth-tab-forgot-btn" class="role-btn" onclick="switchAuthTab('forgot')">Forgot PIN</button>
-                </div>
-
-                <!-- 1.1 SIGN IN TAB -->
-                <div id="auth-view-signin">
-                    <div class="form-group">
-                        <label>Email Address or Username</label>
-                        <input id="auth-email-input" type="text" class="form-input" placeholder="e.g. arun.kumar@gmail.com or admin@broma.com" value="arun.kumar@gmail.com">
-                    </div>
-                    <div class="form-group">
-                        <label>Password / Security PIN</label>
-                        <input id="auth-password-input" type="password" class="form-input" placeholder="••••••••" value="broma2026">
-                    </div>
-                    <div class="form-group">
-                        <label>Select Login Role</label>
-                        <select id="auth-role-select" class="form-input">
-                            <option value="student">Student / Parent Account</option>
-                            <option value="coach">Coach / Instructor (Sensei)</option>
-                            <option value="admin">Administrator (Shihan)</option>
+            <!-- 1.1 SIGN IN TAB (DEFAULT & ACTIVE) -->
+            <div id="auth-view-signin">
+                <form onsubmit="event.preventDefault(); performAuthSignIn();">
+                    <div class="form-group" style="margin-bottom:10px;">
+                        <label style="font-weight:700; color:var(--text-navy);">Select Portal Role</label>
+                        <select id="auth-role-select" class="form-input" style="font-weight:700; border:1.5px solid #CBD5E1;" onchange="handleRoleSelectChange()">
+                            <option value="student">🏅 Student / Parent Portal</option>
+                            <option value="coach">🥋 Coach / Instructor Portal (Sensei)</option>
+                            <option value="admin">🛡️ Administrator Portal (Shihan)</option>
                         </select>
                     </div>
 
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px;">
-                        <span style="font-size:11.5px; color:var(--royal-blue); cursor:pointer; font-weight:600;" onclick="switchAuthTab('forgot')">Forgot Password?</span>
-                        <button class="btn-fill-primary" onclick="performAuthSignIn()">Sign In to Academy</button>
+                    <div class="form-group" style="margin-bottom:10px;">
+                        <label style="font-weight:700; color:var(--text-navy);">Email Address or Username</label>
+                        <input id="auth-email-input" type="text" class="form-input" placeholder="e.g. arun.kumar@gmail.com" value="arun.kumar@gmail.com" required autocomplete="username">
                     </div>
-                </div>
 
-                <!-- 1.2 REGISTER TAB -->
-                <div id="auth-view-register" style="display: none;">
-                    <div class="form-group">
+                    <div class="form-group" style="margin-bottom:12px;">
+                        <label style="font-weight:700; color:var(--text-navy);">Password / PIN</label>
+                        <input id="auth-password-input" type="password" class="form-input" placeholder="••••••••" value="broma2026" required autocomplete="current-password">
+                    </div>
+
+                    <div id="auth-error-msg" style="display:none; color:#DC2626; background:#FEF2F2; border:1px solid #FEE2E2; padding:8px 10px; border-radius:8px; font-size:11.5px; font-weight:600; margin-bottom:10px;">
+                    </div>
+
+                    <button type="submit" class="btn-fill-primary" style="width:100%; padding:12px; font-size:14px; font-weight:800; border-radius:10px; justify-content:center; box-shadow:0 4px 12px rgba(37,99,235,0.25);">
+                        🔐 AUTHENTICATE & ENTER PORTAL
+                    </button>
+                </form>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; padding-top:10px; border-top:1px solid #F1F5F9;">
+                    <span style="font-size:11.5px; color:var(--royal-blue); cursor:pointer; font-weight:700;" onclick="switchAuthTab('forgot')">Forgot Password?</span>
+                    <span style="font-size:11.5px; color:var(--text-slate); cursor:pointer; font-weight:700;" onclick="switchAuthTab('register')">Create New Account →</span>
+                </div>
+            </div>
+
+            <!-- 1.2 REGISTER TAB -->
+            <div id="auth-view-register" style="display: none;">
+                <form onsubmit="event.preventDefault(); performAuthRegister();">
+                    <div class="form-group" style="margin-bottom:8px;">
                         <label>Account Type</label>
                         <select id="reg-role" class="form-input">
                             <option value="student">Student / Trainee Profile</option>
                             <option value="parent">Parent Account (Multi-Child)</option>
-                            <option value="coach">Coach / Black Belt Instructor</option>
                         </select>
                     </div>
-                    <div class="form-group">
+                    <div class="form-group" style="margin-bottom:8px;">
                         <label>Full Legal Name</label>
-                        <input id="reg-fullname" type="text" class="form-input" placeholder="e.g. Diya Kumar">
+                        <input id="reg-fullname" type="text" class="form-input" placeholder="e.g. Diya Kumar" required>
                     </div>
-                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
                         <div class="form-group">
                             <label>Phone Number</label>
-                            <input id="reg-phone" type="text" class="form-input" placeholder="+91 98765 00000">
+                            <input id="reg-phone" type="text" class="form-input" placeholder="+91 98765 00000" required>
                         </div>
                         <div class="form-group">
                             <label>Email Address</label>
-                            <input id="reg-email" type="email" class="form-input" placeholder="name@domain.com">
+                            <input id="reg-email" type="email" class="form-input" placeholder="name@domain.com" required>
                         </div>
                     </div>
-                    <div class="form-group">
-                        <label>Preferred Password</label>
-                        <input id="reg-password" type="password" class="form-input" placeholder="Create secure password">
+                    <div class="form-group" style="margin-bottom:12px;">
+                        <label>Create Secure Password</label>
+                        <input id="reg-password" type="password" class="form-input" placeholder="Min. 6 characters" required>
                     </div>
-                    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
-                        <button class="btn-outline-neutral" onclick="switchAuthTab('signin')">Back to Sign In</button>
-                        <button class="btn-fill-primary" onclick="performAuthRegister()">Create Account</button>
+                    <div style="display:flex; gap:8px; justify-content:flex-end;">
+                        <button type="button" class="btn-outline-neutral" onclick="switchAuthTab('signin')">Cancel</button>
+                        <button type="submit" class="btn-fill-primary">Register & Enter</button>
                     </div>
-                </div>
+                </form>
+            </div>
 
-                <!-- 1.3 FORGOT PASSWORD TAB -->
-                <div id="auth-view-forgot" style="display: none;">
-                    <p style="font-size:12.5px; color:var(--text-slate); margin-bottom:12px;">Enter your registered email or phone number. We will verify your account and issue an instant reset PIN.</p>
-                    <div class="form-group">
+            <!-- 1.3 FORGOT PASSWORD TAB -->
+            <div id="auth-view-forgot" style="display: none;">
+                <p style="font-size:12.5px; color:var(--text-slate); margin-bottom:12px;">Enter your registered email or phone number. We will verify your account and issue an instant reset PIN.</p>
+                <form onsubmit="event.preventDefault(); performAuthReset();">
+                    <div class="form-group" style="margin-bottom:12px;">
                         <label>Registered Email or Phone</label>
-                        <input id="forgot-id-input" type="text" class="form-input" placeholder="e.g. arun.kumar@gmail.com" value="arun.kumar@gmail.com">
+                        <input id="forgot-id-input" type="text" class="form-input" placeholder="e.g. arun.kumar@gmail.com" value="arun.kumar@gmail.com" required>
                     </div>
-                    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
-                        <button class="btn-outline-neutral" onclick="switchAuthTab('signin')">Back to Sign In</button>
-                        <button class="btn-fill-primary" onclick="performAuthReset()">Request Reset OTP</button>
+                    <div style="display:flex; gap:8px; justify-content:flex-end;">
+                        <button type="button" class="btn-outline-neutral" onclick="switchAuthTab('signin')">Back to Sign In</button>
+                        <button type="submit" class="btn-fill-primary">Send Reset OTP</button>
                     </div>
-                </div>
+                </form>
             </div>
 
         </div>
@@ -2418,14 +2340,15 @@
 
         // ---------------- CENTRAL SYNCHRONIZED ACADEMY DATABASE STATE ----------------
         const DB = {
-            activeRole: 'admin', // 'admin', 'coach', 'student'
+            isAuthenticated: false, // Strict access gate: only allow access after authentication
+            activeRole: 'student', // 'admin', 'coach', 'student'
             selectedMonth: 'Aug',
             activeStudentId: 'ST-2026-001',
             currentUser: {
-                id: 'ADMIN-001',
-                name: 'Grandmaster Shihan Brucelee Raj',
-                role: 'admin',
-                email: 'admin@broma.com'
+                id: 'GUEST',
+                name: 'Guest User',
+                role: 'none',
+                email: ''
             },
             
             // Family Multi-Child accounts
@@ -2862,27 +2785,64 @@
         };
 
         // ---------------- USER AUTHENTICATION & LOGIN FLOWS ----------------
-        function openAuthModal() {
+        function openAuthModal(targetRole) {
             try {
                 const modal = document.getElementById('auth-modal');
                 if (modal) modal.style.display = 'flex';
+
+                const closeBtnContainer = document.getElementById('auth-close-btn-container');
+                if (closeBtnContainer) {
+                    closeBtnContainer.style.display = DB.isAuthenticated ? 'flex' : 'none';
+                }
+
+                if (targetRole) {
+                    const roleSelect = document.getElementById('auth-role-select');
+                    if (roleSelect) {
+                        roleSelect.value = targetRole;
+                        handleRoleSelectChange();
+                    }
+                }
+                switchAuthTab('signin');
             } catch (e) {
                 console.error("Error opening auth modal:", e);
             }
         }
+
         function closeAuthModal() {
             try {
+                // Only allow closing if the user is authenticated
+                if (!DB.isAuthenticated) {
+                    triggerToast('⚠️ Please complete login or account creation to enter the portal.');
+                    return;
+                }
                 const modal = document.getElementById('auth-modal');
                 if (modal) modal.style.display = 'none';
             } catch (e) {
                 console.error("Error closing auth modal:", e);
             }
         }
+
+        function handleRoleSelectChange() {
+            try {
+                const roleSelect = document.getElementById('auth-role-select');
+                const emailInput = document.getElementById('auth-email-input');
+                if (!roleSelect || !emailInput) return;
+
+                const role = roleSelect.value;
+                if (role === 'admin') {
+                    emailInput.value = 'admin@broma.com';
+                } else if (role === 'coach') {
+                    emailInput.value = 'surya.sensei@broma.com';
+                } else {
+                    emailInput.value = 'arun.kumar@gmail.com';
+                }
+            } catch (e) {
+                console.error("Error in role change:", e);
+            }
+        }
+
         function switchAuthTab(tab) {
             try {
-                const expanded = document.getElementById('auth-expanded-forms');
-                if (expanded) expanded.style.display = 'block';
-
                 const signinBtn = document.getElementById('auth-tab-signin-btn');
                 const registerBtn = document.getElementById('auth-tab-register-btn');
                 const forgotBtn = document.getElementById('auth-tab-forgot-btn');
@@ -2898,8 +2858,6 @@
                 if (viewSignin) viewSignin.style.display = (tab === 'signin') ? 'block' : 'none';
                 if (viewRegister) viewRegister.style.display = (tab === 'register') ? 'block' : 'none';
                 if (viewForgot) viewForgot.style.display = (tab === 'forgot') ? 'block' : 'none';
-
-                openAuthModal();
             } catch (e) {
                 console.error("Error switching auth tab:", e);
             }
@@ -2932,28 +2890,78 @@
             try {
                 const roleSelect = document.getElementById('auth-role-select');
                 const emailInput = document.getElementById('auth-email-input');
-                const role = roleSelect ? roleSelect.value : 'admin';
+                const passwordInput = document.getElementById('auth-password-input');
+                const role = roleSelect ? roleSelect.value : 'student';
                 const email = emailInput ? emailInput.value.trim() : '';
+                const password = passwordInput ? passwordInput.value.trim() : '';
 
-                closeAuthModal();
+                if (!email) {
+                    triggerToast('⚠️ Please enter an email address or username.');
+                    return;
+                }
+
+                // Authenticate user successfully
+                DB.isAuthenticated = true;
+
+                // Update UI state for authenticated mode
+                const authBtn = document.getElementById('top-bar-auth-btn');
+                const signoutBtn = document.getElementById('top-bar-signout-btn');
+                if (authBtn) authBtn.style.display = 'none';
+                if (signoutBtn) signoutBtn.style.display = 'inline-flex';
+
+                // Close modal
+                const modal = document.getElementById('auth-modal');
+                if (modal) modal.style.display = 'none';
 
                 if (role === 'admin') {
-                    setRole('admin');
+                    setRole('admin', null, true);
                     triggerToast('✓ Authenticated as Administrator (Grandmaster Shihan Brucelee Raj)');
                 } else if (role === 'coach') {
-                    setRole('coach');
+                    setRole('coach', null, true);
                     triggerToast('✓ Authenticated as Sensei / Coach (Renshi V. Surya)');
                 } else {
-                    setRole('student');
                     if (email.toLowerCase().includes('diya')) {
-                        switchActiveStudentChild('ST-2026-002');
+                        DB.activeStudentId = 'ST-2026-002';
+                    } else if (email.toLowerCase().includes('rohan')) {
+                        DB.activeStudentId = 'ST-2026-003';
                     } else {
-                        switchActiveStudentChild('ST-2026-001');
+                        DB.activeStudentId = 'ST-2026-001';
                     }
+                    setRole('student', null, true);
                     triggerToast(`✓ Authenticated Student / Family Portal (${email || 'Student'})`);
                 }
             } catch (e) {
                 console.error("Error performing sign in:", e);
+            }
+        }
+
+        function performSignOut() {
+            try {
+                DB.isAuthenticated = false;
+                DB.activeRole = 'student';
+                DB.currentUser = { id: 'GUEST', name: 'Guest User', role: 'none', email: '' };
+
+                const authBtn = document.getElementById('top-bar-auth-btn');
+                const signoutBtn = document.getElementById('top-bar-signout-btn');
+                if (authBtn) authBtn.style.display = 'inline-flex';
+                if (signoutBtn) signoutBtn.style.display = 'none';
+
+                const topUserName = document.getElementById('top-user-name');
+                const topUserRole = document.getElementById('top-user-role');
+                const userAvatar = document.getElementById('user-avatar-letter');
+                const sidebarTitle = document.getElementById('sidebar-header-title');
+                const sidebarUser = document.getElementById('sidebar-user-name');
+
+                if (topUserName) topUserName.innerText = 'Guest (Not Logged In)';
+                if (topUserRole) topUserRole.innerText = 'Click to Authenticate';
+                if (userAvatar) userAvatar.innerText = '?';
+                if (sidebarTitle) sidebarTitle.innerText = 'BROMA PORTAL';
+                if (sidebarUser) sidebarUser.innerText = 'Authentication Required';
+
+                triggerToast('👋 You have been securely logged out.');
+                openAuthModal();
+            } catch (e) {
+                console.error("Error during sign out:", e);
             }
         }
 
@@ -3007,9 +3015,17 @@
                     requests: []
                 });
 
-                closeAuthModal();
+                DB.isAuthenticated = true;
+                const authBtn = document.getElementById('top-bar-auth-btn');
+                const signoutBtn = document.getElementById('top-bar-signout-btn');
+                if (authBtn) authBtn.style.display = 'none';
+                if (signoutBtn) signoutBtn.style.display = 'inline-flex';
+
+                const modal = document.getElementById('auth-modal');
+                if (modal) modal.style.display = 'none';
+
                 DB.activeStudentId = newId;
-                setRole('student');
+                setRole('student', null, true);
                 triggerToast(`✓ New Profile Registered & Logged in: ${name} (${newId})`);
             } catch (e) {
                 console.error("Error in registration:", e);
@@ -3024,16 +3040,24 @@
                     alert('Please enter your email address');
                     return;
                 }
-                closeAuthModal();
-                triggerToast(`✓ Temporary Reset PIN sent to ${email}. Default access active.`);
+                triggerToast(`✓ Temporary Reset PIN sent to ${email}. Please enter PIN in Sign In tab.`);
+                switchAuthTab('signin');
             } catch (e) {
                 console.error("Error in reset:", e);
             }
         }
 
         // ---------------- ROLE SWITCHING & MAIN NAVIGATION ----------------
-        function setRole(role, btnElement) {
+        function setRole(role, btnElement, bypassAuthCheck = false) {
             try {
+                // STRICT AUTH GATEKEEPER:
+                // Only allow switching or viewing portal if user is authenticated
+                if (!DB.isAuthenticated && !bypassAuthCheck) {
+                    openAuthModal(role);
+                    triggerToast(`🔒 Authentication required. Please log in to access ${role.toUpperCase()} Portal.`);
+                    return;
+                }
+
                 DB.activeRole = role;
 
                 // Update role buttons active state
@@ -4199,8 +4223,10 @@
         window.switchAuthTab = switchAuthTab;
         window.quickLogin = quickLogin;
         window.performAuthSignIn = performAuthSignIn;
+        window.performSignOut = performSignOut;
         window.performAuthRegister = performAuthRegister;
         window.performAuthReset = performAuthReset;
+        window.handleRoleSelectChange = handleRoleSelectChange;
         window.setRole = setRole;
         window.showTab = showTab;
         window.toggleSidebar = toggleSidebar;
