@@ -2090,16 +2090,6 @@
                 </span>
             </div>
 
-            <!-- DEV DEMO PORTAL ACCESS PILLS (FROM SCREENSHOT) -->
-            <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:10px 12px; margin-bottom:12px;">
-                <div style="font-size:10px; font-weight:800; color:#64748B; text-align:center; margin-bottom:8px; letter-spacing:0.5px;">⚡ DEV DEMO PORTAL ACCESS</div>
-                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
-                    <button class="btn-fill-primary" style="font-size:11px; padding:8px 4px; justify-content:center;" onclick="quickLogin('student')">Student</button>
-                    <button class="btn-outline-neutral" style="font-size:11px; padding:8px 4px; justify-content:center; background:#0F172A; color:white; border-color:#0F172A;" onclick="quickLogin('coach')">Coach</button>
-                    <button class="btn-outline-neutral" style="font-size:11px; padding:8px 4px; justify-content:center; background:#1E293B; color:white; border-color:#1E293B;" onclick="quickLogin('admin')">Admin</button>
-                </div>
-            </div>
-
             <div style="text-align:center;">
                 <span style="font-size:11.5px; color:var(--text-slate); cursor:pointer;" onclick="switchAuthTab('forgot')">
                     ❓ Forgot Password?
@@ -2192,11 +2182,11 @@
 
     <!-- ---------------- 2. ADMIN MASTER STUDENT EDIT MODAL (EVERY COLUMN & OPTION) ---------------- -->
     <div id="admin-student-edit-modal" class="modal-overlay">
-        <div class="modal-card" style="max-width: 760px; max-height: 90vh; overflow-y: auto;">
+        <div class="modal-card" style="max-width: 800px; max-height: 90vh; overflow-y: auto;">
             <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-light); padding-bottom:10px; margin-bottom:14px;">
                 <div>
-                    <h3 style="font-size:16px; font-weight:800; color:var(--text-navy);">✏️ Admin Master Student Dossier & DB Record Editor</h3>
-                    <p style="font-size:11px; color:var(--text-slate);">Complete control of all SQLite Room table columns for <strong id="admin-edit-title-name">Arun Kumar</strong></p>
+                    <h3 style="font-size:16px; font-weight:800; color:var(--text-navy);">✏️ Admin Master Student Record & Full Column Editor</h3>
+                    <p style="font-size:11px; color:var(--text-slate);">Complete control of every column, option, and field in database for <strong id="admin-edit-title-name">Arun Kumar</strong></p>
                 </div>
                 <button onclick="closeAdminEditModal()" style="border:none; background:transparent; font-size:18px; cursor:pointer; color:var(--text-slate);">✕</button>
             </div>
@@ -2223,7 +2213,7 @@
             </div>
 
             <!-- 2. Martial Arts Rank & Batch -->
-            <div style="font-size:12px; font-weight:800; color:var(--royal-blue); margin:10px 0 6px;">2. MARTIAL ARTS RANK, BATCH & DISCIPLINE</div>
+            <div style="font-size:12px; font-weight:800; color:var(--royal-blue); margin:10px 0 6px;">2. MARTIAL ARTS RANK, BATCH, COACH & PROGRAM</div>
             <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
                 <div class="form-group">
                     <label>Current Belt Rank</label>
@@ -2251,7 +2241,7 @@
                     </select>
                 </div>
             </div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
                 <div class="form-group">
                     <label>Assigned Coach / Sensei</label>
                     <select id="edit-stu-coach" class="form-input">
@@ -2260,13 +2250,19 @@
                         <option value="Sensei Rajesh Kumar">Sensei Rajesh Kumar (3rd Dan)</option>
                     </select>
                 </div>
+                <div class="form-group"><label>Joining Date</label><input id="edit-stu-joining" type="text" class="form-input" placeholder="e.g. 01 January 2026"></div>
+                <div class="form-group"><label>Belt History</label><input id="edit-stu-belthistory" type="text" class="form-input" placeholder="e.g. White → Yellow → Orange"></div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
                 <div class="form-group"><label>Training Programs Enrolled</label><input id="edit-stu-programs" type="text" class="form-input" value="Regular Karate-Do, Physical Conditioning, Weapon Kobudo"></div>
+                <div class="form-group"><label>Training Days Schedule</label><input id="edit-stu-trainingdays" type="text" class="form-input" value="Monday to Saturday"></div>
             </div>
 
             <!-- 3. Demographics, Health & Guardian -->
             <div style="font-size:12px; font-weight:800; color:var(--royal-blue); margin:10px 0 6px;">3. BIODATA, HEALTH & PARENT DETAILS</div>
-            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:10px;">
                 <div class="form-group"><label>Date of Birth</label><input id="edit-stu-dob" type="text" class="form-input" placeholder="YYYY-MM-DD" value="2008-05-14"></div>
+                <div class="form-group"><label>Age</label><input id="edit-stu-age" type="number" min="4" max="80" class="form-input" value="18"></div>
                 <div class="form-group"><label>Gender</label>
                     <select id="edit-stu-gender" class="form-input">
                         <option value="Male">Male</option>
@@ -2293,14 +2289,18 @@
             </div>
             <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
                 <div class="form-group"><label>Parent Email</label><input id="edit-stu-parent-email" type="email" class="form-input" value="ramesh.kumar@gmail.com"></div>
+                <div class="form-group"><label>Parent Phone Number</label><input id="edit-stu-parent-phone" type="text" class="form-input" value="+91 98765 22222"></div>
                 <div class="form-group"><label>Emergency Contact Phone</label><input id="edit-stu-emergency" type="text" class="form-input" value="+91 98765 33333"></div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
                 <div class="form-group"><label>Parent Occupation</label><input id="edit-stu-occupation" type="text" class="form-input" value="Software Engineer"></div>
+                <div class="form-group"><label>Medical & Fitness Notes</label><input id="edit-stu-medical" type="text" class="form-input" value="Combat cleared. 100% fit."></div>
             </div>
             <div class="form-group"><label>Residential Address</label><input id="edit-stu-address" type="text" class="form-input" value="Plot 42, Kakateeya Nagar, Gajuwaka"></div>
 
             <!-- 4. Academy Fee & Kit Clearance -->
-            <div style="font-size:12px; font-weight:800; color:var(--royal-blue); margin:10px 0 6px;">4. ACADEMY REGISTRATION & FEE CLEARANCE</div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div style="font-size:12px; font-weight:800; color:var(--royal-blue); margin:10px 0 6px;">4. ACADEMY REGISTRATION & 12-MONTH FEE CLEARANCE</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:8px;">
                 <div class="form-group"><label>Admission Fee (₹1,000)</label>
                     <select id="edit-stu-admission" class="form-input">
                         <option value="true">✓ PAID (Full Clearance)</option>
@@ -2312,6 +2312,25 @@
                         <option value="true">✓ ISSUED & PAID</option>
                         <option value="false">⏳ NOT ISSUED</option>
                     </select>
+                </div>
+            </div>
+
+            <!-- 12-Month Fee Checkboxes -->
+            <div class="form-group">
+                <label>12-Month Fee Ledger Paid Clearance (Check each paid month):</label>
+                <div style="display:grid; grid-template-columns:repeat(6, 1fr); gap:6px; background:#F8FAFC; padding:10px; border-radius:8px; border:1px solid #E2E8F0;">
+                    <label style="font-size:11.5px; font-weight:700; display:flex; align-items:center; gap:4px;"><input type="checkbox" id="edit-month-Jan" value="Jan"> Jan</label>
+                    <label style="font-size:11.5px; font-weight:700; display:flex; align-items:center; gap:4px;"><input type="checkbox" id="edit-month-Feb" value="Feb"> Feb</label>
+                    <label style="font-size:11.5px; font-weight:700; display:flex; align-items:center; gap:4px;"><input type="checkbox" id="edit-month-Mar" value="Mar"> Mar</label>
+                    <label style="font-size:11.5px; font-weight:700; display:flex; align-items:center; gap:4px;"><input type="checkbox" id="edit-month-Apr" value="Apr"> Apr</label>
+                    <label style="font-size:11.5px; font-weight:700; display:flex; align-items:center; gap:4px;"><input type="checkbox" id="edit-month-May" value="May"> May</label>
+                    <label style="font-size:11.5px; font-weight:700; display:flex; align-items:center; gap:4px;"><input type="checkbox" id="edit-month-Jun" value="Jun"> Jun</label>
+                    <label style="font-size:11.5px; font-weight:700; display:flex; align-items:center; gap:4px;"><input type="checkbox" id="edit-month-Jul" value="Jul"> Jul</label>
+                    <label style="font-size:11.5px; font-weight:700; display:flex; align-items:center; gap:4px;"><input type="checkbox" id="edit-month-Aug" value="Aug"> Aug</label>
+                    <label style="font-size:11.5px; font-weight:700; display:flex; align-items:center; gap:4px;"><input type="checkbox" id="edit-month-Sep" value="Sep"> Sep</label>
+                    <label style="font-size:11.5px; font-weight:700; display:flex; align-items:center; gap:4px;"><input type="checkbox" id="edit-month-Oct" value="Oct"> Oct</label>
+                    <label style="font-size:11.5px; font-weight:700; display:flex; align-items:center; gap:4px;"><input type="checkbox" id="edit-month-Nov" value="Nov"> Nov</label>
+                    <label style="font-size:11.5px; font-weight:700; display:flex; align-items:center; gap:4px;"><input type="checkbox" id="edit-month-Dec" value="Dec"> Dec</label>
                 </div>
             </div>
 
@@ -3618,20 +3637,35 @@
                 setVal('edit-stu-beltlevel', stu.beltLevel || 1);
                 setVal('edit-stu-batch', stu.batch);
                 setVal('edit-stu-coach', stu.coach || 'Grandmaster Shihan Brucelee Raj');
+                setVal('edit-stu-joining', stu.joiningDate || '01 January 2026');
+                setVal('edit-stu-belthistory', stu.beltHistory || stu.belt);
                 setVal('edit-stu-programs', stu.trainingPrograms || 'Regular Karate-Do');
+                setVal('edit-stu-trainingdays', stu.trainingDays || 'Monday to Saturday');
 
                 setVal('edit-stu-dob', stu.dob || '2008-01-01');
+                setVal('edit-stu-age', stu.age || 18);
                 setVal('edit-stu-gender', stu.gender || 'Male');
                 setVal('edit-stu-blood', stu.bloodGroup || 'O+');
                 setVal('edit-stu-father', stu.fatherName || '');
                 setVal('edit-stu-mother', stu.motherName || '');
                 setVal('edit-stu-parent-email', stu.parentEmail || '');
+                setVal('edit-stu-parent-phone', stu.parentPhone || stu.phone || '');
                 setVal('edit-stu-emergency', stu.emergencyContact || '');
                 setVal('edit-stu-occupation', stu.occupation || '');
+                setVal('edit-stu-medical', stu.medicalNotes || 'Combat cleared. 100% fit.');
                 setVal('edit-stu-address', stu.address || '');
 
                 setVal('edit-stu-admission', stu.admission ? 'true' : 'false');
                 setVal('edit-stu-uniform', stu.uniform ? 'true' : 'false');
+
+                // Check 12-month checkboxes
+                const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                months.forEach(m => {
+                    const chk = document.getElementById(`edit-month-${m}`);
+                    if (chk) {
+                        chk.checked = stu.monthsPaid && stu.monthsPaid.includes(m);
+                    }
+                });
 
                 const modal = document.getElementById('admin-student-edit-modal');
                 if (modal) modal.style.display = 'flex';
@@ -3669,19 +3703,25 @@
 
                 stu.belt = getVal('edit-stu-belt');
                 stu.beltLevel = parseInt(getVal('edit-stu-beltlevel')) || 1;
-                stu.beltColor = stu.belt.includes('White') ? '#94A3B8' : (stu.belt.includes('Yellow') ? '#EAB308' : (stu.belt.includes('Orange') ? '#F97316' : (stu.belt.includes('Green') ? '#16A34A' : (stu.belt.includes('Blue') ? '#2563EB' : (stu.belt.includes('Brown') ? '#78350F' : '#0F172A')))));
+                stu.beltColor = stu.belt.includes('White') ? '#94A3B8' : (stu.belt.includes('Yellow') ? '#EAB308' : (stu.belt.includes('Orange') ? '#F97316' : (stu.belt.includes('Green') ? '#16A34A' : (stu.belt.includes('Blue') ? '#2563EB' : (stu.belt.includes('Purple') ? '#9333EA' : (stu.belt.includes('Brown') ? '#78350F' : '#0F172A'))))));
                 stu.batch = getVal('edit-stu-batch');
                 stu.coach = getVal('edit-stu-coach');
+                stu.joiningDate = getVal('edit-stu-joining') || stu.joiningDate;
+                stu.beltHistory = getVal('edit-stu-belthistory') || stu.beltHistory;
                 stu.trainingPrograms = getVal('edit-stu-programs');
+                stu.trainingDays = getVal('edit-stu-trainingdays') || 'Monday to Saturday';
 
                 stu.dob = getVal('edit-stu-dob');
+                stu.age = parseInt(getVal('edit-stu-age')) || stu.age || 18;
                 stu.gender = getVal('edit-stu-gender');
                 stu.bloodGroup = getVal('edit-stu-blood');
                 stu.fatherName = getVal('edit-stu-father');
                 stu.motherName = getVal('edit-stu-mother');
                 stu.parentEmail = getVal('edit-stu-parent-email');
+                stu.parentPhone = getVal('edit-stu-parent-phone');
                 stu.emergencyContact = getVal('edit-stu-emergency');
                 stu.occupation = getVal('edit-stu-occupation');
+                stu.medicalNotes = getVal('edit-stu-medical');
                 stu.address = getVal('edit-stu-address');
 
                 const admEl = document.getElementById('edit-stu-admission');
@@ -3689,9 +3729,19 @@
                 stu.admission = admEl ? (admEl.value === 'true') : true;
                 stu.uniform = uniEl ? (uniEl.value === 'true') : true;
 
+                // Save 12-month checkboxes
+                const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                stu.monthsPaid = [];
+                months.forEach(m => {
+                    const chk = document.getElementById(`edit-month-${m}`);
+                    if (chk && chk.checked) {
+                        stu.monthsPaid.push(m);
+                    }
+                });
+
                 closeAdminEditModal();
                 renderAllViews();
-                triggerToast(`✓ Database updated for ${stu.name} (${stu.id})`);
+                triggerToast(`✓ All columns & options updated for ${stu.name} (${stu.id})`);
             } catch (e) {
                 console.error("Error saving admin student edit:", e);
             }
