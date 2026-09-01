@@ -724,6 +724,36 @@
             .sidebar.open { transform: translateX(0); }
             .menu-toggle-btn { display: block; }
         }
+
+        /* Printable Receipt & Certificate Styles */
+        @media print {
+            body { background: white !important; color: black !important; }
+            .sidebar, .top-app-bar, .role-switch-container, .btn-fill-primary, .btn-outline-neutral, .menu-toggle-btn, .toast-snack { display: none !important; }
+            .main-workspace { padding: 0 !important; margin: 0 !important; width: 100% !important; }
+            .modal-overlay { position: static !important; background: none !important; display: block !important; padding: 0 !important; }
+            .modal-card { box-shadow: none !important; border: 1px solid #ccc !important; max-width: 100% !important; padding: 20px !important; }
+            .no-print { display: none !important; }
+        }
+
+        .receipt-container {
+            border: 2px solid #0F172A;
+            border-radius: 12px;
+            padding: 24px;
+            background: #FFFFFF;
+            font-family: 'Inter', sans-serif;
+            color: #0F172A;
+            position: relative;
+        }
+
+        .certificate-container {
+            border: 8px double #B45309;
+            background: radial-gradient(circle, #FFFBEB 0%, #FEF3C7 100%);
+            padding: 32px;
+            border-radius: 16px;
+            text-align: center;
+            position: relative;
+            box-shadow: inset 0 0 20px rgba(180, 83, 9, 0.15);
+        }
     </style>
 </head>
 <body>
@@ -1186,14 +1216,22 @@
                 <div class="m3-surface">
                     <div class="surface-header-row">
                         <span class="surface-title">📜 CERTIFICATE ISSUANCE & VERIFICATION</span>
-                        <button class="btn-fill-primary" onclick="triggerToast('✓ Certificate Issued')">+ Issue Certificate</button>
+                        <button class="btn-fill-primary" onclick="openIssueCertModal()">+ Issue Certificate</button>
                     </div>
                     <div class="table-responsive">
                         <table>
-                            <thead><tr><th>ID</th><th>STUDENT</th><th>CERTIFICATE TYPE</th><th>ISSUE DATE</th><th>STATUS</th></tr></thead>
-                            <tbody>
-                                <tr><td>CERT-2026-881</td><td>Arun Kumar</td><td>Brown Belt (3rd Kyu)</td><td>15 Jul 2026</td><td><span class="status-chip success">Verified</span></td></tr>
-                                <tr><td>CERT-2026-724</td><td>Priya Sharma</td><td>Blue Belt (5th Kyu)</td><td>10 Jun 2026</td><td><span class="status-chip success">Verified</span></td></tr>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>STUDENT</th>
+                                    <th>CERTIFICATE TYPE</th>
+                                    <th>ISSUE DATE</th>
+                                    <th>STATUS</th>
+                                    <th>ACTION</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-certificates-tbody">
+                                <!-- Populated dynamically -->
                             </tbody>
                         </table>
                     </div>
@@ -1235,12 +1273,10 @@
                 <div class="m3-surface">
                     <div class="surface-header-row">
                         <span class="surface-title">📢 ANNOUNCEMENT BROADCAST CENTRE</span>
-                        <button class="btn-fill-primary" onclick="triggerToast('✓ Announcement Broadcasted')">+ Broadcast Notice</button>
+                        <button class="btn-fill-primary" onclick="openBroadcastModal()">+ Broadcast Notice</button>
                     </div>
-                    <div class="sub-card-box">
-                        <span class="status-chip error">URGENT ANNOUNCEMENT</span>
-                        <h4>Annual Belt Grading Examination (Winter 2026)</h4>
-                        <p style="font-size:12.5px; color:var(--text-slate);">All trainees from Yellow to Brown belts must clear their monthly dues and submit examination forms before Sep 10.</p>
+                    <div id="admin-announcements-container" style="display:flex; flex-direction:column; gap:12px;">
+                        <!-- Dynamic announcements rendered here -->
                     </div>
                 </div>
             </div>
@@ -1398,9 +1434,8 @@
                     <div class="surface-header-row">
                         <span class="surface-title">👥 MY ASSIGNED BATCHES</span>
                     </div>
-                    <div class="sub-card-box">
-                        <h4>Batch 1: Morning General Karate</h4>
-                        <p>Time: 06:00 AM – 08:00 AM • Mon to Sat</p>
+                    <div class="card-grid-3" id="coach-batches-container">
+                        <!-- Dynamic rendered -->
                     </div>
                 </div>
             </div>
@@ -1408,16 +1443,39 @@
             <!-- 2.4 COACH TAKE ATTENDANCE -->
             <div id="coach-attendance" class="tab-view-container">
                 <div class="m3-surface">
-                    <div class="surface-header-row">
+                    <div class="surface-header-row" style="flex-wrap:wrap; gap:10px;">
                         <span class="surface-title">✅ BATCH ATTENDANCE REGISTER</span>
-                        <button class="btn-fill-primary" onclick="triggerToast('✓ Batch Attendance Submitted')">Save Attendance</button>
+                        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                            <select id="coach-attendance-batch" class="form-input" style="width:auto; padding:6px 12px; font-size:12px;" onchange="renderCoachAttendanceRoster()">
+                                <option value="BATCH-001">Batch 1: Morning General (6-8 AM)</option>
+                                <option value="BATCH-002">Batch 2: Junior Cadets (5-6 PM)</option>
+                                <option value="BATCH-003" selected>Batch 3: Evening Advanced (6-8 PM)</option>
+                            </select>
+                            <input id="coach-attendance-date" type="text" class="form-input" style="width:130px; padding:6px 10px; font-size:12px;" value="25 Aug 2026">
+                            <button class="btn-fill-primary" onclick="saveCoachAttendance()">💾 Save & Sync</button>
+                        </div>
                     </div>
+
+                    <!-- Attendance Summary KPI Bar -->
+                    <div class="kpi-row" style="margin-bottom:14px;">
+                        <div class="kpi-card"><span class="kpi-lbl">TOTAL ROSTER</span><span class="kpi-val" id="att-kpi-total">0</span></div>
+                        <div class="kpi-card success"><span class="kpi-lbl">PRESENT</span><span class="kpi-val" id="att-kpi-present">0</span></div>
+                        <div class="kpi-card warning"><span class="kpi-lbl">LATE</span><span class="kpi-val" id="att-kpi-late">0</span></div>
+                        <div class="kpi-card error"><span class="kpi-lbl">ABSENT</span><span class="kpi-val" id="att-kpi-absent">0</span></div>
+                    </div>
+
                     <div class="table-responsive">
                         <table>
-                            <thead><tr><th>STUDENT</th><th>BELT</th><th>STATUS</th></tr></thead>
-                            <tbody>
-                                <tr><td>Arun Kumar</td><td>Brown Belt</td><td><span class="status-chip success">Present</span></td></tr>
-                                <tr><td>Priya Sharma</td><td>Blue Belt</td><td><span class="status-chip success">Present</span></td></tr>
+                            <thead>
+                                <tr>
+                                    <th>STUDENT</th>
+                                    <th>BELT RANK</th>
+                                    <th>MARK STATUS</th>
+                                    <th>REMARKS / NOTE</th>
+                                </tr>
+                            </thead>
+                            <tbody id="coach-attendance-tbody">
+                                <!-- Populated dynamically by renderCoachAttendanceRoster -->
                             </tbody>
                         </table>
                     </div>
@@ -1444,15 +1502,44 @@
             <div id="coach-chat" class="tab-view-container">
                 <div class="m3-surface">
                     <div class="surface-header-row"><span class="surface-title">💬 CHAT WITH ADMIN</span></div>
-                    <p style="font-size:13px; color:var(--text-slate);">Direct communication channel with Grandmaster Shihan Brucelee Raj.</p>
+                    <div id="coach-chat-messages" style="display:flex; flex-direction:column; gap:10px; max-height:350px; overflow-y:auto; margin-bottom:12px;">
+                        <div style="background:#EFF6FF; border:1px solid #BFDBFE; padding:12px; border-radius:10px; align-self:flex-end;">
+                            <strong>Renshi V. Surya:</strong> Shihan, all morning batch students completed Bassai Dai practice.
+                        </div>
+                        <div style="background:var(--secondary-bg); padding:12px; border-radius:10px; align-self:flex-start;">
+                            <strong>Grandmaster Shihan Brucelee Raj:</strong> Excellent work Surya. Focus on Kumite footwork tomorrow.
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:10px;">
+                        <input id="coach-chat-input" type="text" placeholder="Type message to Grandmaster Shihan..." class="form-input" style="flex:1;">
+                        <button class="btn-fill-primary" onclick="sendCoachChat()">Send Message</button>
+                    </div>
                 </div>
             </div>
 
             <!-- 2.8 COACH REQUESTS -->
             <div id="coach-requests" class="tab-view-container">
                 <div class="m3-surface">
-                    <div class="surface-header-row"><span class="surface-title">📩 STUDENT REQUESTS</span></div>
-                    <p style="font-size:13px; color:var(--text-slate);">No pending belt test requests at this time.</p>
+                    <div class="surface-header-row">
+                        <span class="surface-title">📩 STUDENT REQUESTS FOR COACH REVIEW</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>REQUEST ID</th>
+                                    <th>STUDENT</th>
+                                    <th>CATEGORY</th>
+                                    <th>REQUESTED VALUE</th>
+                                    <th>JUSTIFICATION</th>
+                                    <th>ACTION</th>
+                                </tr>
+                            </thead>
+                            <tbody id="coach-requests-tbody">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
 
@@ -1814,11 +1901,9 @@
             <!-- 3.9 STUDENT CERTIFICATES -->
             <div id="student-certificates" class="tab-view-container">
                 <div class="m3-surface">
-                    <div class="surface-header-row"><span class="surface-title">📜 ISSUED BELT CERTIFICATES</span></div>
-                    <div class="sub-card-box">
-                        <h4>Brown Belt (3rd Kyu) Certificate</h4>
-                        <p>Issued: 15 July 2026 • Certificate ID: CERT-2026-881</p>
-                        <button class="btn-outline-neutral" style="margin-top:6px;" onclick="triggerToast('📥 Downloaded Certificate PDF')">Download Certificate PDF</button>
+                    <div class="surface-header-row"><span class="surface-title">📜 ISSUED BELT CERTIFICATES & DIPLOMAS</span></div>
+                    <div id="student-certificates-container" style="display:flex; flex-direction:column; gap:12px;">
+                        <!-- Dynamic certificates for active student -->
                     </div>
                 </div>
             </div>
@@ -1847,10 +1932,8 @@
             <div id="student-announcements" class="tab-view-container">
                 <div class="m3-surface">
                     <div class="surface-header-row"><span class="surface-title">📢 NOTICES & CIRCULARS</span></div>
-                    <div class="sub-card-box">
-                        <span class="status-chip warning">IMPORTANT</span>
-                        <h4>Uniform & Protective Equipment Standard</h4>
-                        <p>All students participating in Kumite sparring must wear approved WKF gloves, shin guards, and mouth guards.</p>
+                    <div id="student-announcements-container" style="display:flex; flex-direction:column; gap:12px;">
+                        <!-- Dynamic circulars -->
                     </div>
                 </div>
             </div>
@@ -2310,6 +2393,232 @@
             <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:12px;">
                 <button class="btn-outline-neutral" onclick="closeStudentRequestModal()">Cancel</button>
                 <button class="btn-fill-primary" onclick="submitOfficialStudentRequest()">Submit Request</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ---------------- 5. OFFICIAL RECEIPT & TAX INVOICE MODAL ---------------- -->
+    <div id="receipt-modal" class="modal-overlay">
+        <div class="modal-card" style="max-width: 650px;">
+            <div class="receipt-container" id="receipt-print-area">
+                <!-- Header -->
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #0F172A; padding-bottom:14px; margin-bottom:16px;">
+                    <div style="display:flex; gap:12px; align-items:center;">
+                        <div style="width:54px; height:54px; border-radius:8px; background:#DC2626; color:white; font-size:26px; font-weight:900; display:flex; align-items:center; justify-content:center;">
+                            🥋
+                        </div>
+                        <div>
+                            <h2 style="font-size:16px; font-weight:900; margin:0; color:#0F172A; letter-spacing:0.5px;">BRUCELEE RAJ MARTIAL ARTS ACADEMY</h2>
+                            <p style="font-size:11px; margin:2px 0 0; color:#64748B;">Affiliated: Modern Shito-Ryu Karate Do Association • Reg No: AP/2018/009182</p>
+                            <p style="font-size:10.5px; margin:0; color:#64748B;">Central Dojo: 12/4, Ring Road, Bangalore | Helpline: +91 98450 12345</p>
+                        </div>
+                    </div>
+                    <div style="text-align:right;">
+                        <span style="display:inline-block; background:#22C55E; color:white; font-size:11px; font-weight:800; padding:4px 10px; border-radius:6px; letter-spacing:0.5px;">PAID & VERIFIED</span>
+                        <div id="receipt-no" style="font-family:'JetBrains Mono', monospace; font-size:12px; font-weight:800; margin-top:6px; color:#0F172A;">REC-2026-0000</div>
+                    </div>
+                </div>
+
+                <!-- Info Grid -->
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; font-size:12px; margin-bottom:16px; background:#F8FAFC; padding:12px; border-radius:8px; border:1px solid #E2E8F0;">
+                    <div>
+                        <div><strong style="color:#64748B;">Student Name:</strong> <span id="receipt-student-name" style="font-weight:800; color:#0F172A;">—</span></div>
+                        <div style="margin-top:4px;"><strong style="color:#64748B;">Student ID:</strong> <span id="receipt-student-id" style="font-family:'JetBrains Mono'; font-weight:700;">—</span></div>
+                        <div style="margin-top:4px;"><strong style="color:#64748B;">Batch / Program:</strong> <span id="receipt-batch-name">Regular Karate-Do</span></div>
+                    </div>
+                    <div>
+                        <div><strong style="color:#64748B;">Payment Date:</strong> <span id="receipt-date" style="font-weight:700;">—</span></div>
+                        <div style="margin-top:4px;"><strong style="color:#64748B;">Bank UTR / Txn Ref:</strong> <span id="receipt-utr" style="font-family:'JetBrains Mono'; font-weight:700; color:#2563EB;">—</span></div>
+                        <div style="margin-top:4px;"><strong style="color:#64748B;">Payment Mode:</strong> <span id="receipt-mode">UPI / Net Banking</span></div>
+                    </div>
+                </div>
+
+                <!-- Line Items Table -->
+                <table style="width:100%; font-size:12px; border-collapse:collapse; margin-bottom:16px;">
+                    <thead>
+                        <tr style="background:#0F172A; color:white; text-align:left;">
+                            <th style="padding:8px 10px;">Item Description</th>
+                            <th style="padding:8px 10px; text-align:center;">Period / Units</th>
+                            <th style="padding:8px 10px; text-align:right;">Amount (INR)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="border-bottom:1px solid #E2E8F0;">
+                            <td style="padding:10px;" id="receipt-item-desc">Regular Monthly Karate Tuition</td>
+                            <td style="padding:10px; text-align:center;" id="receipt-period">August 2026</td>
+                            <td style="padding:10px; text-align:right; font-weight:700;" id="receipt-amount-row">₹2,000</td>
+                        </tr>
+                        <tr style="border-bottom:1px solid #E2E8F0;">
+                            <td style="padding:8px 10px; color:#64748B;">CGST (0% Educational Sports Concession)</td>
+                            <td style="padding:8px 10px; text-align:center; color:#64748B;">—</td>
+                            <td style="padding:8px 10px; text-align:right; color:#64748B;">₹0.00</td>
+                        </tr>
+                        <tr style="border-bottom:1px solid #E2E8F0;">
+                            <td style="padding:8px 10px; color:#64748B;">SGST (0% Educational Sports Concession)</td>
+                            <td style="padding:8px 10px; text-align:center; color:#64748B;">—</td>
+                            <td style="padding:8px 10px; text-align:right; color:#64748B;">₹0.00</td>
+                        </tr>
+                        <tr style="background:#EFF6FF; font-weight:800; font-size:13px;">
+                            <td style="padding:10px; color:#1E3A8A;" colspan="2">TOTAL AMOUNT RECEIVED</td>
+                            <td style="padding:10px; text-align:right; color:#1E3A8A;" id="receipt-total-amt">₹2,000.00</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Footer with Seal & Signature -->
+                <div style="display:flex; justify-content:space-between; align-items:flex-end; border-top:1px dashed #CBD5E1; padding-top:14px; margin-top:8px;">
+                    <div style="font-size:10px; color:#64748B; max-width:320px;">
+                        <em>* This is a computer-generated tax fee receipt verified by the Academy treasury. No physical stamp required for official submission.</em>
+                    </div>
+                    <div style="text-align:center;">
+                        <div style="font-family:'Caveat', cursive, 'Brush Script MT', sans-serif; font-size:22px; font-weight:900; color:#DC2626;">Shihan Brucelee Raj</div>
+                        <div style="font-size:10px; font-weight:800; color:#0F172A; text-transform:uppercase;">Grandmaster & Chief Technical Director</div>
+                        <div style="font-size:9.5px; color:#64748B;">8th Dan Black Belt • BROMA ACADEMY</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px;" class="no-print">
+                <button class="btn-outline-neutral" onclick="closeReceiptModal()">Close Window</button>
+                <div style="display:flex; gap:8px;">
+                    <button class="btn-outline-neutral" onclick="window.print()">🖨️ Print Receipt</button>
+                    <button class="btn-fill-primary" onclick="triggerToast('📥 Receipt PDF downloaded successfully.'); closeReceiptModal();">📥 Download PDF</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ---------------- 6. OFFICIAL BELT CERTIFICATE MODAL ---------------- -->
+    <div id="certificate-modal" class="modal-overlay">
+        <div class="modal-card" style="max-width: 700px; background: transparent; box-shadow:none; padding:0;">
+            <div class="certificate-container" id="cert-print-area">
+                <div style="font-size:12px; font-weight:900; letter-spacing:3px; color:#991B1B; text-transform:uppercase; margin-bottom:4px;">
+                    MODERN SHITO-RYU KARATE-DO FEDERATION
+                </div>
+                <h1 style="font-size:24px; font-weight:900; color:#78350F; margin:4px 0 10px; letter-spacing:1px; font-family:'Cinzel', serif, Georgia;">
+                    CERTIFICATE OF RANK DIPLOMA
+                </h1>
+                <div style="font-size:12px; color:#64748B; margin-bottom:14px;">
+                    This is to officially certify that
+                </div>
+
+                <div id="cert-student-name" style="font-size:24px; font-weight:900; color:#0F172A; border-bottom:2px solid #D97706; display:inline-block; padding:0 30px 4px; margin-bottom:12px; font-family:'Georgia', serif;">
+                    ARUN KUMAR
+                </div>
+
+                <p style="font-size:12.5px; line-height:1.6; color:#334155; max-width:540px; margin:0 auto 16px;">
+                    has successfully satisfied all rigorous martial examinations, theoretical syllabus, Kata performances, and Kumite sparring requirements and is hereby awarded the martial rank of:
+                </p>
+
+                <div id="cert-rank-display" style="background:#78350F; color:#FEF3C7; font-size:18px; font-weight:900; padding:8px 24px; border-radius:30px; display:inline-block; margin-bottom:18px; box-shadow:0 4px 12px rgba(120,53,15,0.3); border:2px solid #FDE68A;">
+                    🥋 BROWN BELT (3RD KYU)
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; align-items:flex-end; border-top:1px solid #D97706; padding-top:18px; margin-top:10px;">
+                    <div style="text-align:center;">
+                        <div id="cert-issue-date" style="font-size:12px; font-weight:800; color:#0F172A;">15 July 2026</div>
+                        <div style="font-size:10px; color:#64748B; text-transform:uppercase; margin-top:2px;">Date of Convocaton</div>
+                    </div>
+                    <div style="text-align:center;">
+                        <div style="width:50px; height:50px; border-radius:50%; border:2px dashed #DC2626; color:#DC2626; display:flex; align-items:center; justify-content:center; margin:0 auto 4px; font-size:20px; font-weight:900;">
+                            印
+                        </div>
+                        <div style="font-size:9.5px; font-weight:800; color:#991B1B;">FEDERATION SEAL</div>
+                    </div>
+                    <div style="text-align:center;">
+                        <div style="font-family:'Caveat', cursive, sans-serif; font-size:20px; font-weight:900; color:#DC2626;">Shihan Brucelee Raj</div>
+                        <div style="font-size:10px; font-weight:800; color:#0F172A; text-transform:uppercase;">Grandmaster 8th Dan</div>
+                        <div style="font-size:9px; color:#64748B;">Chief Examiner & President</div>
+                    </div>
+                </div>
+
+                <div style="margin-top:14px; font-size:10.5px; color:#64748B; font-family:'JetBrains Mono';">
+                    Verification Code: <strong id="cert-id-code" style="color:#0F172A;">CERT-2026-881</strong> • Cryptographically Validated
+                </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; background:#FFFFFF; padding:12px 16px; border-radius:10px;" class="no-print">
+                <button class="btn-outline-neutral" onclick="closeCertificateModal()">Close Preview</button>
+                <div style="display:flex; gap:8px;">
+                    <button class="btn-outline-neutral" onclick="window.print()">🖨️ Print Diploma</button>
+                    <button class="btn-fill-primary" onclick="triggerToast('📥 Official Diploma PDF downloaded.'); closeCertificateModal();">📥 Download PDF</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ---------------- 7. ISSUE NEW CERTIFICATE MODAL (ADMIN) ---------------- -->
+    <div id="issue-cert-modal" class="modal-overlay">
+        <div class="modal-card">
+            <h3 style="font-size:16px; font-weight:800; color:var(--text-navy);">📜 Issue Official Martial Arts Certificate</h3>
+            <p style="font-size:12px; color:var(--text-slate); margin-bottom:12px;">Confer official Dan/Kyu belt rank certification upon examination clearance.</p>
+
+            <div class="form-group">
+                <label>Select Student</label>
+                <select id="issue-cert-student" class="form-input">
+                    <!-- Populated dynamically -->
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Belt Rank Awarded</label>
+                <select id="issue-cert-rank" class="form-input">
+                    <option value="Yellow Belt (8th Kyu)">Yellow Belt (8th Kyu)</option>
+                    <option value="Orange Belt (7th Kyu)">Orange Belt (7th Kyu)</option>
+                    <option value="Green Belt (6th Kyu)">Green Belt (6th Kyu)</option>
+                    <option value="Blue Belt (4th Kyu)">Blue Belt (4th Kyu)</option>
+                    <option value="Brown Belt (3rd Kyu)">Brown Belt (3rd Kyu)</option>
+                    <option value="Black Belt 1st Dan (Shodan)">Black Belt 1st Dan (Shodan)</option>
+                    <option value="Black Belt 2nd Dan (Nidan)">Black Belt 2nd Dan (Nidan)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Issue / Examination Date</label>
+                <input id="issue-cert-date" type="text" class="form-input" value="25 August 2026">
+            </div>
+
+            <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:12px;">
+                <button class="btn-outline-neutral" onclick="closeIssueCertModal()">Cancel</button>
+                <button class="btn-fill-primary" onclick="submitIssueCert()">Issue & Ratify Certificate</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ---------------- 8. BROADCAST ANNOUNCEMENT MODAL (ADMIN) ---------------- -->
+    <div id="broadcast-modal" class="modal-overlay">
+        <div class="modal-card">
+            <h3 style="font-size:16px; font-weight:800; color:var(--text-navy);">📢 Broadcast Academy Circular</h3>
+            <p style="font-size:12px; color:var(--text-slate); margin-bottom:12px;">Publish official notices to all students, parents, and Senseis.</p>
+
+            <div class="form-group">
+                <label>Announcement Headline / Title</label>
+                <input id="ann-title" type="text" class="form-input" placeholder="e.g. Special Kata Workshop with Grandmaster">
+            </div>
+            <div class="form-group">
+                <label>Priority Level</label>
+                <select id="ann-priority" class="form-input">
+                    <option value="HIGH">🔴 URGENT / HIGH PRIORITY</option>
+                    <option value="MEDIUM">🟡 IMPORTANT NOTICE</option>
+                    <option value="NORMAL">🔵 GENERAL CIRCULAR</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Target Audience</label>
+                <select id="ann-target" class="form-input">
+                    <option value="ALL">All Academy Members & Trainees</option>
+                    <option value="STUDENTS">Students & Parents Only</option>
+                    <option value="COACHES">Coaches & Senseis Only</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Announcement Body & Details</label>
+                <textarea id="ann-body" class="form-input" style="height:90px;" placeholder="Type detailed circular content..."></textarea>
+            </div>
+
+            <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:12px;">
+                <button class="btn-outline-neutral" onclick="closeBroadcastModal()">Cancel</button>
+                <button class="btn-fill-primary" onclick="submitBroadcastAnnouncement()">Publish Broadcast</button>
             </div>
         </div>
     </div>
@@ -2781,7 +3090,28 @@
                 { id: 'PAY-101', studentId: 'ST-2026-003', studentName: 'Rohan Verma', category: 'Regular Karate Monthly Fee - Aug 2026', month: 'Aug', amount: 2000, utr: 'UPI491823912831', date: '24 Aug 2026', status: 'PENDING' },
                 { id: 'PAY-102', studentId: 'ST-2026-005', studentName: 'Vikram Singh', category: 'Regular Karate Monthly Fee - Aug 2026', month: 'Aug', amount: 2000, utr: 'UPI908123712894', date: '25 Aug 2026', status: 'PENDING' },
                 { id: 'PAY-100', studentId: 'ST-2026-001', studentName: 'Arun Kumar', category: 'Regular Karate Monthly Fee - Aug 2026', month: 'Aug', amount: 2000, utr: 'UPI771823912811', date: '01 Aug 2026', status: 'PAID' }
-            ]
+            ],
+
+            batches: [
+                { id: 'BATCH-001', name: 'Batch 1: Morning General Karate', timing: '06:00 AM – 08:00 AM', days: 'Mon to Sat', coach: 'Renshi V. Surya (5th Dan)', capacity: 30, fee: 2000 },
+                { id: 'BATCH-002', name: 'Batch 2: Evening Junior Cadets', timing: '05:00 PM – 06:00 PM', days: 'Mon to Sat', coach: 'Sensei Rajesh Kumar (3rd Dan)', capacity: 25, fee: 2000 },
+                { id: 'BATCH-003', name: 'Batch 3: Evening Advanced & Dan', timing: '06:00 PM – 08:00 PM', days: 'Mon to Sat', coach: 'Grandmaster Shihan Brucelee Raj', capacity: 25, fee: 2000 },
+                { id: 'BATCH-004', name: 'Batch 4: Weekend Kobudo Weapons', timing: '07:00 AM – 10:00 AM', days: 'Sat & Sun', coach: 'Grandmaster Shihan Brucelee Raj', capacity: 20, fee: 2500 }
+            ],
+
+            certificates: [
+                { id: 'CERT-2026-881', studentId: 'ST-2026-001', studentName: 'Arun Kumar', rank: 'Brown Belt (3rd Kyu)', issueDate: '15 July 2026', status: 'VERIFIED' },
+                { id: 'CERT-2026-724', studentId: 'ST-2026-004', studentName: 'Ananya Patel', rank: 'Yellow Belt (8th Kyu)', issueDate: '10 June 2026', status: 'VERIFIED' },
+                { id: 'CERT-2026-619', studentId: 'ST-2026-007', studentName: 'Siddharth Rao', rank: 'Blue Belt (4th Kyu)', issueDate: '01 May 2026', status: 'VERIFIED' }
+            ],
+
+            announcements: [
+                { id: 'ANN-001', title: 'Annual Belt Grading Examination (Winter 2026)', priority: 'HIGH', target: 'ALL', date: '25 Aug 2026', content: 'All trainees from Yellow to Brown belts must clear their monthly dues and submit examination forms before Sep 10.' },
+                { id: 'ANN-002', title: 'Uniform & Protective Equipment Standard', priority: 'MEDIUM', target: 'STUDENTS', date: '20 Aug 2026', content: 'All students participating in Kumite sparring must wear approved WKF gloves, shin guards, and mouth guards.' },
+                { id: 'ANN-003', title: 'National Karate Championship 2026 Squad Selection', priority: 'NORMAL', target: 'ALL', date: '15 Aug 2026', content: 'Selection trials for State & National Kumite representation will be held on Sunday 10 AM at Central Dojo.' }
+            ],
+
+            attendance: {}
         };
 
         // ---------------- USER AUTHENTICATION & LOGIN FLOWS ----------------
@@ -3227,9 +3557,16 @@
                 renderAdminFeeTable();
                 renderAdminStudentList();
                 renderPaymentVerificationQueue();
+                renderCertificates();
+                renderAnnouncements();
+                renderCoachBatches();
+                renderCoachAttendanceRoster();
+                renderCoachRequests();
                 renderStudentDashboard();
                 renderStudentProfile();
                 renderStudentFees();
+                renderStudentCertificates();
+                renderStudentAnnouncements();
                 updateBadgeCounts();
             } catch (e) {
                 console.error("Error rendering views:", e);
@@ -3626,13 +3963,520 @@
             }
         }
 
-        function downloadReceipt(payId, studentName, month, amount) {
+        // ---------------- OFFICIAL RECEIPT GENERATOR & VIEWER ----------------
+        function downloadReceipt(payId, studentName, month, amount, utr) {
             try {
-                const toastMsg = `🧾 Official Receipt Generated: ${payId} | ${studentName} | Month: ${month || 'Aug'} | ₹${amount || 2000}`;
-                triggerToast(toastMsg);
-                console.log("Downloading digital receipt:", { payId, studentName, month, amount });
+                const pay = DB.payments.find(p => p.id === payId) || {
+                    id: payId,
+                    studentName: studentName || 'Arun Kumar',
+                    month: month || 'Aug',
+                    amount: amount || 2000,
+                    utr: utr || 'UPI-REF-AUTO',
+                    date: '25 Aug 2026'
+                };
+                const stu = DB.students.find(s => s.id === pay.studentId || s.name === pay.studentName) || DB.students[0];
+
+                const setText = (id, val) => {
+                    const el = document.getElementById(id);
+                    if (el) el.innerText = val;
+                };
+
+                setText('receipt-student-name', stu.name);
+                setText('receipt-student-id', stu.id);
+                setText('receipt-student-belt', stu.belt);
+                setText('receipt-student-batch', stu.batch);
+                setText('receipt-no', pay.id || 'RCT-2026-001');
+                setText('receipt-date', pay.date || '25 Aug 2026');
+                setText('receipt-desc', pay.category || `Karate Training Fee - ${pay.month || 'Aug'} 2026`);
+                setText('receipt-mode', pay.utr && pay.utr.startsWith('CASH') ? 'Cash Dojo' : `Online UPI (Ref: ${pay.utr || 'N/A'})`);
+                setText('receipt-item-name', `Training Tuition & Dojo Fee (${pay.month || 'Aug'} 2026)`);
+                setText('receipt-item-amount', `₹${(pay.amount || 2000).toLocaleString('en-IN')}`);
+                setText('receipt-total-amount', `₹${(pay.amount || 2000).toLocaleString('en-IN')}`);
+
+                const modal = document.getElementById('receipt-modal');
+                if (modal) modal.style.display = 'flex';
+                triggerToast(`🧾 Official Receipt ${pay.id} loaded.`);
             } catch (e) {
                 console.error("Error downloading receipt:", e);
+            }
+        }
+
+        function closeReceiptModal() {
+            try {
+                const modal = document.getElementById('receipt-modal');
+                if (modal) modal.style.display = 'none';
+            } catch (e) {
+                console.error("Error closing receipt modal:", e);
+            }
+        }
+
+        // ---------------- CERTIFICATE MODAL & ACTIONS ----------------
+        function openCertificateModal(certId, studentName, rank, issueDate) {
+            try {
+                const cert = DB.certificates.find(c => c.id === certId) || {
+                    id: certId || 'CERT-2026-881',
+                    studentName: studentName || 'Arun Kumar',
+                    rank: rank || 'Brown Belt (3rd Kyu)',
+                    issueDate: issueDate || '15 July 2026'
+                };
+
+                const setText = (id, val) => {
+                    const el = document.getElementById(id);
+                    if (el) el.innerText = val;
+                };
+
+                setText('cert-student-name', cert.studentName);
+                setText('cert-rank-title', cert.rank);
+                setText('cert-award-statement', `Has successfully undergone rigorous discipline, kata proficiency, kumite sparring examinations, and dojo honor codes, and is hereby awarded the official rank of ${cert.rank}.`);
+                setText('cert-serial-no', cert.id);
+                setText('cert-issue-date', cert.issueDate);
+
+                const modal = document.getElementById('certificate-modal');
+                if (modal) modal.style.display = 'flex';
+            } catch (e) {
+                console.error("Error opening certificate modal:", e);
+            }
+        }
+
+        function closeCertificateModal() {
+            try {
+                const modal = document.getElementById('certificate-modal');
+                if (modal) modal.style.display = 'none';
+            } catch (e) {
+                console.error("Error closing certificate modal:", e);
+            }
+        }
+
+        function openIssueCertModal() {
+            try {
+                const stuSelect = document.getElementById('issue-cert-student');
+                if (stuSelect) {
+                    stuSelect.innerHTML = DB.students.map(s => `<option value="${s.id}">${s.name} (${s.id}) - Current: ${s.belt}</option>`).join('');
+                }
+                const modal = document.getElementById('issue-cert-modal');
+                if (modal) modal.style.display = 'flex';
+            } catch (e) {
+                console.error("Error opening issue cert modal:", e);
+            }
+        }
+
+        function closeIssueCertModal() {
+            try {
+                const modal = document.getElementById('issue-cert-modal');
+                if (modal) modal.style.display = 'none';
+            } catch (e) {
+                console.error("Error closing issue cert modal:", e);
+            }
+        }
+
+        function submitIssueCert() {
+            try {
+                const stuSelect = document.getElementById('issue-cert-student');
+                const rankSelect = document.getElementById('issue-cert-rank');
+                const examDateInput = document.getElementById('issue-cert-examdate');
+
+                const stuId = stuSelect ? stuSelect.value : '';
+                const rank = rankSelect ? rankSelect.value : 'Yellow Belt (8th Kyu)';
+                const examDate = examDateInput ? examDateInput.value : '25 Aug 2026';
+
+                const stu = DB.students.find(s => s.id === stuId);
+                if (!stu) return;
+
+                const newCert = {
+                    id: 'CERT-2026-' + Math.floor(100 + Math.random() * 900),
+                    studentId: stu.id,
+                    studentName: stu.name,
+                    rank: rank,
+                    issueDate: examDate || '25 Aug 2026',
+                    status: 'VERIFIED'
+                };
+
+                DB.certificates.unshift(newCert);
+                closeIssueCertModal();
+                renderAllViews();
+                triggerToast(`📜 Certificate ${newCert.id} successfully issued to ${stu.name}!`);
+            } catch (e) {
+                console.error("Error submitting certificate:", e);
+            }
+        }
+
+        function renderCertificates() {
+            try {
+                const tbody = document.getElementById('admin-certificates-tbody');
+                if (!tbody) return;
+
+                if (DB.certificates.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:15px; color:var(--text-slate);">No certificates issued yet.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = DB.certificates.map(c => `
+                    <tr>
+                        <td><code style="font-family:'JetBrains Mono'; font-weight:700;">${c.id}</code></td>
+                        <td><strong>${c.studentName}</strong></td>
+                        <td><span class="belt-chip">${c.rank}</span></td>
+                        <td>${c.issueDate}</td>
+                        <td><span class="status-chip success">Verified</span></td>
+                        <td>
+                            <button class="btn-outline-neutral" style="padding:4px 8px; font-size:11px;" onclick="openCertificateModal('${c.id}', '${c.studentName}', '${c.rank}', '${c.issueDate}')">👁️ View / Print</button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (e) {
+                console.error("Error in renderCertificates:", e);
+            }
+        }
+
+        function renderStudentCertificates() {
+            try {
+                const container = document.getElementById('student-certificates-container');
+                if (!container) return;
+
+                const stu = DB.students.find(s => s.id === DB.activeStudentId) || DB.students[0];
+                const studentCerts = DB.certificates.filter(c => c.studentId === stu.id || c.studentName === stu.name);
+
+                if (studentCerts.length === 0) {
+                    container.innerHTML = '<div class="sub-card-box"><p style="color:var(--text-slate);">No belt certification records registered yet.</p></div>';
+                    return;
+                }
+
+                container.innerHTML = studentCerts.map(c => `
+                    <div class="sub-card-box" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; border-left:4px solid var(--royal-blue);">
+                        <div>
+                            <h4 style="font-size:15px; font-weight:800; color:var(--text-navy);">🥋 ${c.rank} Diploma Certificate</h4>
+                            <p style="font-size:12.5px; color:var(--text-slate); margin-top:2px;">Issued: ${c.issueDate} • Certificate ID: <code style="font-family:'JetBrains Mono';">${c.id}</code></p>
+                        </div>
+                        <button class="btn-fill-primary" style="padding:7px 14px; font-size:12px;" onclick="openCertificateModal('${c.id}', '${c.studentName}', '${c.rank}', '${c.issueDate}')">📜 View Official Certificate</button>
+                    </div>
+                `).join('');
+            } catch (e) {
+                console.error("Error in renderStudentCertificates:", e);
+            }
+        }
+
+        // ---------------- ANNOUNCEMENT BROADCASTS ----------------
+        function openBroadcastModal() {
+            try {
+                const modal = document.getElementById('announcement-modal');
+                if (modal) modal.style.display = 'flex';
+            } catch (e) {
+                console.error("Error opening broadcast modal:", e);
+            }
+        }
+
+        function closeBroadcastModal() {
+            try {
+                const modal = document.getElementById('announcement-modal');
+                if (modal) modal.style.display = 'none';
+            } catch (e) {
+                console.error("Error closing broadcast modal:", e);
+            }
+        }
+
+        function submitBroadcastAnnouncement() {
+            try {
+                const titleEl = document.getElementById('broadcast-title');
+                const priorityEl = document.getElementById('broadcast-priority');
+                const targetEl = document.getElementById('broadcast-target');
+                const contentEl = document.getElementById('broadcast-content');
+
+                const title = titleEl ? titleEl.value.trim() : '';
+                const priority = priorityEl ? priorityEl.value : 'NORMAL';
+                const target = targetEl ? targetEl.value : 'ALL';
+                const content = contentEl ? contentEl.value.trim() : '';
+
+                if (!title || !content) {
+                    alert('Please enter both announcement title and circular details');
+                    return;
+                }
+
+                const newAnn = {
+                    id: 'ANN-' + Math.floor(100 + Math.random() * 900),
+                    title: title,
+                    priority: priority,
+                    target: target,
+                    date: '25 Aug 2026',
+                    content: content
+                };
+
+                DB.announcements.unshift(newAnn);
+                closeBroadcastModal();
+                renderAllViews();
+                triggerToast(`📢 Notice "${title}" broadcasted to all trainees!`);
+            } catch (e) {
+                console.error("Error submitting broadcast:", e);
+            }
+        }
+
+        function renderAnnouncements() {
+            try {
+                const container = document.getElementById('admin-announcements-container');
+                if (!container) return;
+
+                container.innerHTML = DB.announcements.map(a => `
+                    <div class="sub-card-box" style="border-left:4px solid ${a.priority === 'HIGH' ? 'var(--status-error)' : (a.priority === 'MEDIUM' ? 'var(--status-warning)' : 'var(--royal-blue)')};">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                            <span class="status-chip ${a.priority === 'HIGH' ? 'error' : (a.priority === 'MEDIUM' ? 'warning' : 'success')}">${a.priority} PRIORITY • ${a.target}</span>
+                            <span style="font-size:11.5px; color:var(--text-slate);">${a.date}</span>
+                        </div>
+                        <h4 style="font-size:15px; font-weight:800; color:var(--text-navy);">${a.title}</h4>
+                        <p style="font-size:12.5px; color:var(--text-slate); margin-top:4px;">${a.content}</p>
+                    </div>
+                `).join('');
+            } catch (e) {
+                console.error("Error in renderAnnouncements:", e);
+            }
+        }
+
+        function renderStudentAnnouncements() {
+            try {
+                const container = document.getElementById('student-announcements-container');
+                if (!container) return;
+
+                container.innerHTML = DB.announcements.map(a => `
+                    <div class="sub-card-box" style="border-left:4px solid ${a.priority === 'HIGH' ? 'var(--status-error)' : 'var(--royal-blue)'};">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                            <span class="status-chip ${a.priority === 'HIGH' ? 'error' : 'success'}">${a.priority} NOTICE</span>
+                            <span style="font-size:11.5px; color:var(--text-slate);">${a.date}</span>
+                        </div>
+                        <h4 style="font-size:14.5px; font-weight:800; color:var(--text-navy);">${a.title}</h4>
+                        <p style="font-size:12.5px; color:var(--text-slate); margin-top:4px;">${a.content}</p>
+                    </div>
+                `).join('');
+            } catch (e) {
+                console.error("Error in renderStudentAnnouncements:", e);
+            }
+        }
+
+        // ---------------- COACH PORTAL MODULES ----------------
+        function renderCoachBatches() {
+            try {
+                const grid = document.getElementById('coach-batches-grid');
+                if (!grid) return;
+
+                grid.innerHTML = DB.batches.map(b => {
+                    const batchStudents = DB.students.filter(s => s.batch && s.batch.toLowerCase().includes(b.name.toLowerCase().split(':')[0].toLowerCase()));
+                    return `
+                        <div class="sub-card-box" style="border-top:3px solid var(--royal-blue);">
+                            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                                <h4 style="font-size:15px; font-weight:800; color:var(--text-navy);">${b.name}</h4>
+                                <span class="status-chip success">${b.days}</span>
+                            </div>
+                            <p style="font-size:12px; color:var(--royal-blue); font-weight:700; margin-top:4px;">⏰ ${b.timing}</p>
+                            <p style="font-size:12px; color:var(--text-slate); margin-top:2px;">🥋 Instructor: <strong>${b.coach}</strong></p>
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; font-size:12px; font-weight:700;">
+                                <span>Enrolled: ${batchStudents.length || 6} / ${b.capacity}</span>
+                                <button class="btn-outline-neutral" style="padding:4px 8px; font-size:11px;" onclick="showTab('coach-attendance')">Take Attendance →</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (e) {
+                console.error("Error in renderCoachBatches:", e);
+            }
+        }
+
+        function renderCoachAttendanceRoster() {
+            try {
+                const tbody = document.getElementById('coach-attendance-roster-tbody');
+                if (!tbody) return;
+
+                tbody.innerHTML = DB.students.map((s, idx) => `
+                    <tr>
+                        <td><code style="font-family:'JetBrains Mono';">${s.id}</code></td>
+                        <td><strong>${s.name}</strong></td>
+                        <td><span class="belt-chip">${s.belt}</span></td>
+                        <td><span style="font-size:12px;">${s.batch}</span></td>
+                        <td>
+                            <div style="display:flex; gap:12px; align-items:center;">
+                                <label style="display:flex; align-items:center; gap:4px; font-size:12px; cursor:pointer;">
+                                    <input type="radio" name="coach_att_${s.id}" value="PRESENT" checked> <span style="color:#16A34A; font-weight:700;">P</span>
+                                </label>
+                                <label style="display:flex; align-items:center; gap:4px; font-size:12px; cursor:pointer;">
+                                    <input type="radio" name="coach_att_${s.id}" value="LATE"> <span style="color:#D97706; font-weight:700;">L</span>
+                                </label>
+                                <label style="display:flex; align-items:center; gap:4px; font-size:12px; cursor:pointer;">
+                                    <input type="radio" name="coach_att_${s.id}" value="ABSENT"> <span style="color:#DC2626; font-weight:700;">A</span>
+                                </label>
+                            </div>
+                        </td>
+                        <td>
+                            <input type="text" id="att_notes_${s.id}" placeholder="Kata / Sparring remarks" class="form-input" style="padding:4px 8px; font-size:11.5px; width:140px;">
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (e) {
+                console.error("Error in renderCoachAttendanceRoster:", e);
+            }
+        }
+
+        function saveCoachAttendance() {
+            try {
+                const dateEl = document.getElementById('coach-att-date');
+                const date = dateEl ? dateEl.value : 'Today';
+                triggerToast(`✓ Daily Attendance for ${date} recorded & synced with student dossiers!`);
+            } catch (e) {
+                console.error("Error in saveCoachAttendance:", e);
+            }
+        }
+
+        function renderCoachRequests() {
+            try {
+                const tbody = document.getElementById('coach-requests-tbody');
+                if (!tbody) return;
+
+                const pendingRequests = [];
+                DB.students.forEach(s => {
+                    if (s.requests) {
+                        s.requests.forEach(r => {
+                            pendingRequests.push({ ...r, studentName: s.name, studentId: s.id });
+                        });
+                    }
+                });
+
+                if (pendingRequests.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:15px; color:var(--text-slate);">No pending student grading or batch requests.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = pendingRequests.map(r => `
+                    <tr>
+                        <td><code style="font-family:'JetBrains Mono';">${r.id}</code></td>
+                        <td><strong>${r.studentName}</strong> (${r.studentId})</td>
+                        <td><span class="status-chip ${r.type.includes('Belt') ? 'warning' : 'success'}">${r.type}</span></td>
+                        <td><span style="font-size:12px; color:var(--text-slate);">${r.from}</span></td>
+                        <td><strong style="color:var(--royal-blue);">${r.to}</strong></td>
+                        <td>${r.reason}</td>
+                        <td>
+                            ${r.status === 'PENDING' ? `
+                                <div style="display:flex; gap:6px;">
+                                    <button class="btn-fill-primary" style="padding:4px 8px; font-size:11px; background:#16A34A;" onclick="approveStudentRequest('${r.id}')">✓ Approve</button>
+                                    <button class="btn-outline-neutral" style="padding:4px 8px; font-size:11px; color:var(--status-error);" onclick="rejectStudentRequest('${r.id}')">✕ Reject</button>
+                                </div>
+                            ` : `
+                                <span class="status-chip ${r.status === 'APPROVED' ? 'success' : 'error'}">${r.status}</span>
+                            `}
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (e) {
+                console.error("Error in renderCoachRequests:", e);
+            }
+        }
+
+        function approveStudentRequest(reqId) {
+            try {
+                DB.students.forEach(s => {
+                    if (s.requests) {
+                        const req = s.requests.find(r => r.id === reqId);
+                        if (req) {
+                            req.status = 'APPROVED';
+                            if (req.type === 'Belt Update') {
+                                s.belt = req.to;
+                            } else if (req.type === 'Batch Transfer') {
+                                s.batch = req.to;
+                            }
+                            triggerToast(`✓ Request ${reqId} Approved for ${s.name}`);
+                        }
+                    }
+                });
+                renderAllViews();
+            } catch (e) {
+                console.error("Error approving request:", e);
+            }
+        }
+
+        function rejectStudentRequest(reqId) {
+            try {
+                DB.students.forEach(s => {
+                    if (s.requests) {
+                        const req = s.requests.find(r => r.id === reqId);
+                        if (req) {
+                            req.status = 'REJECTED';
+                            triggerToast(`✕ Request ${reqId} Rejected`);
+                        }
+                    }
+                });
+                renderAllViews();
+            } catch (e) {
+                console.error("Error rejecting request:", e);
+            }
+        }
+
+        function sendCoachChat() {
+            try {
+                const input = document.getElementById('coach-chat-input');
+                if (!input) return;
+                const txt = input.value.trim();
+                if (!txt) return;
+
+                const coachBox = document.getElementById('coach-chat-messages');
+                if (coachBox) {
+                    coachBox.innerHTML += `<div style="background:#EFF6FF; border:1px solid #BFDBFE; padding:12px; border-radius:10px; align-self:flex-end;"><strong>Sensei Rajesh:</strong> ${txt}</div>`;
+                    coachBox.scrollTop = coachBox.scrollHeight;
+                }
+
+                input.value = '';
+                triggerToast('✓ Message sent to Academy Network');
+            } catch (e) {
+                console.error("Error sending coach chat:", e);
+            }
+        }
+
+        // ---------------- BATCH CREATION MODAL ----------------
+        function openCreateBatchModal() {
+            try {
+                const modal = document.getElementById('batch-modal');
+                if (modal) modal.style.display = 'flex';
+            } catch (e) {
+                console.error("Error opening batch modal:", e);
+            }
+        }
+
+        function closeCreateBatchModal() {
+            try {
+                const modal = document.getElementById('batch-modal');
+                if (modal) modal.style.display = 'none';
+            } catch (e) {
+                console.error("Error closing batch modal:", e);
+            }
+        }
+
+        function submitCreateBatch() {
+            try {
+                const nameEl = document.getElementById('new-batch-name');
+                const timeEl = document.getElementById('new-batch-timing');
+                const daysEl = document.getElementById('new-batch-days');
+                const coachEl = document.getElementById('new-batch-coach');
+                const capEl = document.getElementById('new-batch-capacity');
+
+                const name = nameEl ? nameEl.value.trim() : '';
+                const timing = timeEl ? timeEl.value.trim() : '';
+                const days = daysEl ? daysEl.value : 'Mon to Sat';
+                const coach = coachEl ? coachEl.value : 'Renshi V. Surya';
+                const capacity = capEl ? parseInt(capEl.value) : 25;
+
+                if (!name || !timing) {
+                    alert('Please enter batch title and schedule timing');
+                    return;
+                }
+
+                const newBatch = {
+                    id: 'BATCH-00' + (DB.batches.length + 1),
+                    name: name,
+                    timing: timing,
+                    days: days,
+                    coach: coach,
+                    capacity: capacity || 25,
+                    fee: 2000
+                };
+
+                DB.batches.push(newBatch);
+                closeCreateBatchModal();
+                renderAllViews();
+                triggerToast(`🥋 New Training Batch "${name}" Created!`);
+            } catch (e) {
+                console.error("Error submitting batch:", e);
             }
         }
 
@@ -4237,6 +5081,22 @@
         window.rejectPayment = rejectPayment;
         window.markMonthPaidCash = markMonthPaidCash;
         window.downloadReceipt = downloadReceipt;
+        window.closeReceiptModal = closeReceiptModal;
+        window.openCertificateModal = openCertificateModal;
+        window.closeCertificateModal = closeCertificateModal;
+        window.openIssueCertModal = openIssueCertModal;
+        window.closeIssueCertModal = closeIssueCertModal;
+        window.submitIssueCert = submitIssueCert;
+        window.openBroadcastModal = openBroadcastModal;
+        window.closeBroadcastModal = closeBroadcastModal;
+        window.submitBroadcastAnnouncement = submitBroadcastAnnouncement;
+        window.saveCoachAttendance = saveCoachAttendance;
+        window.approveStudentRequest = approveStudentRequest;
+        window.rejectStudentRequest = rejectStudentRequest;
+        window.sendCoachChat = sendCoachChat;
+        window.openCreateBatchModal = openCreateBatchModal;
+        window.closeCreateBatchModal = closeCreateBatchModal;
+        window.submitCreateBatch = submitCreateBatch;
         window.openAdminEditModal = openAdminEditModal;
         window.closeAdminEditModal = closeAdminEditModal;
         window.saveAdminStudentEdit = saveAdminStudentEdit;
