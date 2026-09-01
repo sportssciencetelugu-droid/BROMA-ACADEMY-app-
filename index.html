@@ -1274,13 +1274,10 @@
                 <div class="m3-surface">
                     <div class="surface-header-row">
                         <span class="surface-title">🌟 STUDENT ACHIEVEMENTS & MEDAL TALLY</span>
+                        <button class="btn-fill-primary" onclick="openAddAchievementModal()">+ Add New Achievement</button>
                     </div>
-                    <div class="card-grid-3">
-                        <div class="sub-card-box">
-                            <h4>🥇 Arun Kumar</h4>
-                            <p style="font-weight:700; color:var(--royal-blue);">Gold Medal - National Kata 2025</p>
-                            <p style="font-size:12px; color:var(--text-slate);">Awarded best technique in Junior Division</p>
-                        </div>
+                    <div id="admin-achievements-container" class="card-grid-3">
+                        <!-- Populated dynamically -->
                     </div>
                 </div>
             </div>
@@ -1290,11 +1287,10 @@
                 <div class="m3-surface">
                     <div class="surface-header-row">
                         <span class="surface-title">📅 ACADEMY CALENDAR & EVENT SCHEDULE</span>
+                        <button class="btn-fill-primary" onclick="openAddEventModal()">+ Add Calendar Event</button>
                     </div>
-                    <div class="sub-card-box">
-                        <h3>🗓️ August 2026 Events</h3>
-                        <p>• Aug 15: Independence Day Special Karate Display & Belt Grading</p>
-                        <p>• Aug 28: 1-Day Intensive Kumite Workshop with Shihan</p>
+                    <div id="admin-calendar-container" style="display:flex; flex-direction:column; gap:12px;">
+                        <!-- Populated dynamically -->
                     </div>
                 </div>
             </div>
@@ -2005,10 +2001,12 @@
             <!-- 3.10 STUDENT ACHIEVEMENTS -->
             <div id="student-achievements" class="tab-view-container">
                 <div class="m3-surface">
-                    <div class="surface-header-row"><span class="surface-title">🌟 MY AWARDS & MEDALS</span></div>
-                    <div class="sub-card-box">
-                        <h4>🥇 Gold Medal - State Championship 2025</h4>
-                        <p>Category: Senior Boys Individual Kata</p>
+                    <div class="surface-header-row">
+                        <span class="surface-title">🌟 MY AWARDS, MEDALS & TROPHIES</span>
+                        <button class="btn-fill-primary" onclick="openAddAchievementModal(DB.activeStudentId)">+ Submit Achievement</button>
+                    </div>
+                    <div id="student-achievements-container" class="card-grid-3">
+                        <!-- Populated dynamically -->
                     </div>
                 </div>
             </div>
@@ -2016,9 +2014,13 @@
             <!-- 3.11 STUDENT CALENDAR -->
             <div id="student-calendar" class="tab-view-container">
                 <div class="m3-surface">
-                    <div class="surface-header-row"><span class="surface-title">📅 ACADEMY CALENDAR</span></div>
-                    <p>• Aug 15: Belt Grading Exam</p>
-                    <p>• Oct 15-18: National Karate Championship</p>
+                    <div class="surface-header-row">
+                        <span class="surface-title">📅 DOJO CALENDAR & UPCOMING SCHEDULE</span>
+                        <button class="btn-outline-neutral" onclick="openAddEventModal()">+ Request Dojo Event</button>
+                    </div>
+                    <div id="student-calendar-container" style="display:flex; flex-direction:column; gap:12px;">
+                        <!-- Populated dynamically -->
+                    </div>
                 </div>
             </div>
 
@@ -2717,6 +2719,110 @@
         </div>
     </div>
 
+    <!-- ---------------- 9. ADD ACHIEVEMENT / AWARD MODAL ---------------- -->
+    <div id="achievement-modal" class="modal-overlay">
+        <div class="modal-card">
+            <h3 style="font-size:16px; font-weight:800; color:var(--text-navy);">🌟 Record Student Achievement & Medal</h3>
+            <p style="font-size:12px; color:var(--text-slate); margin-bottom:12px;">Register tournament medals, state/national trophies, and martial laurels.</p>
+
+            <div class="form-group">
+                <label>Student Name & ID</label>
+                <select id="ach-student" class="form-input">
+                    <!-- Populated dynamically -->
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Award / Medal Type</label>
+                <select id="ach-type" class="form-input">
+                    <option value="🥇 Gold Medal">🥇 Gold Medal (1st Place)</option>
+                    <option value="🥈 Silver Medal">🥈 Silver Medal (2nd Place)</option>
+                    <option value="🥉 Bronze Medal">🥉 Bronze Medal (3rd Place)</option>
+                    <option value="🏆 Championship Trophy">🏆 Championship Trophy / Cup</option>
+                    <option value="🎖️ Master's Honour Award">🎖️ Master's Honour / Best Fighter</option>
+                    <option value="📜 Certificate of Merit">📜 Certificate of Merit</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Achievement Title / Honour</label>
+                <input id="ach-title" type="text" class="form-input" placeholder="e.g. Gold Medal - National Kata Championship 2026">
+            </div>
+            <div class="form-group">
+                <label>Tournament / Event Name</label>
+                <input id="ach-event" type="text" class="form-input" placeholder="e.g. 5th All India Shito-Ryu Karate Championship">
+            </div>
+            <div class="form-group">
+                <label>Category / Division</label>
+                <input id="ach-category" type="text" class="form-input" placeholder="e.g. Junior Boys Individual Kata (14-17 Yrs)">
+            </div>
+            <div class="form-group">
+                <label>Event Date / Year</label>
+                <input id="ach-date" type="text" class="form-input" value="August 2026">
+            </div>
+            <div class="form-group">
+                <label>Performance Notes & Commendations</label>
+                <textarea id="ach-desc" class="form-input" style="height:70px;" placeholder="Remarks on technique, sparring agility, kata precision..."></textarea>
+            </div>
+
+            <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:12px;">
+                <button class="btn-outline-neutral" onclick="closeAddAchievementModal()">Cancel</button>
+                <button class="btn-fill-primary" onclick="submitAddAchievement()">Save Achievement</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ---------------- 10. ADD CALENDAR EVENT / SCHEDULE MODAL ---------------- -->
+    <div id="event-modal" class="modal-overlay">
+        <div class="modal-card">
+            <h3 style="font-size:16px; font-weight:800; color:var(--text-navy);">📅 Schedule Academy Calendar Event</h3>
+            <p style="font-size:12px; color:var(--text-slate); margin-bottom:12px;">Add belt grading exams, state championships, intensive camps, and dojo schedules.</p>
+
+            <div class="form-group">
+                <label>Event Title</label>
+                <input id="cal-title" type="text" class="form-input" placeholder="e.g. Winter Belt Grading Examination & Convocation 2026">
+            </div>
+            <div class="form-group">
+                <label>Event Category / Type</label>
+                <select id="cal-type" class="form-input">
+                    <option value="🥋 Belt Grading Exam">🥋 Belt Grading Examination</option>
+                    <option value="🏆 Karate Championship">🏆 State / National Championship</option>
+                    <option value="⛺ Intensive Training Camp">⛺ Intensive Training Camp</option>
+                    <option value="🥋 Technical Kata Workshop">🥋 Technical Kata Workshop</option>
+                    <option value="🛑 Dojo Holiday / Recess">🛑 Dojo Holiday / Recess</option>
+                    <option value="📋 Parent-Sensei Meeting">📋 Parent-Sensei Meeting</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Event Date</label>
+                <input id="cal-date" type="text" class="form-input" value="15 September 2026">
+            </div>
+            <div class="form-group">
+                <label>Time Duration</label>
+                <input id="cal-time" type="text" class="form-input" value="09:00 AM – 01:00 PM">
+            </div>
+            <div class="form-group">
+                <label>Dojo Hall / Location Venue</label>
+                <input id="cal-location" type="text" class="form-input" value="Central Dojo - Hall A, Ring Road, Vizag">
+            </div>
+            <div class="form-group">
+                <label>Sensei / Coordinator in Charge</label>
+                <input id="cal-coach" type="text" class="form-input" value="Grandmaster Shihan Brucelee Raj">
+            </div>
+            <div class="form-group">
+                <label>Eligibility & Target Batches</label>
+                <input id="cal-eligibility" type="text" class="form-input" value="All Kyu Belts (Yellow to Brown Belts)">
+            </div>
+            <div class="form-group">
+                <label>Event Guidelines & Instructions</label>
+                <textarea id="cal-desc" class="form-input" style="height:70px;" placeholder="Entry criteria, uniform guidelines, registration deadlines..."></textarea>
+            </div>
+
+            <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:12px;">
+                <button class="btn-outline-neutral" onclick="closeAddEventModal()">Cancel</button>
+                <button class="btn-fill-primary" onclick="submitAddEvent()">Schedule Event</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast Notification Banner -->
     <div id="toast-bar" class="toast-snack">
         <span id="toast-text">Message</span>
@@ -3199,6 +3305,20 @@
                 { id: 'CERT-2026-619', studentId: 'ST-2026-007', studentName: 'Siddharth Rao', rank: 'Blue Belt (4th Kyu)', issueDate: '01 May 2026', status: 'VERIFIED' }
             ],
 
+            achievements: [
+                { id: 'ACH-001', studentId: 'ST-2026-001', studentName: 'Arun Kumar', title: 'Gold Medal - National Kata Championship 2025', awardType: '🥇 Gold Medal', event: 'All India Shito-Ryu Karate Championship', category: 'Junior Boys Individual Kata (16-17 Yrs)', date: 'Nov 2025', desc: 'Awarded highest technical score for flawless execution of Bassai Dai Kata.' },
+                { id: 'ACH-002', studentId: 'ST-2026-003', studentName: 'Rohan Verma', title: 'Silver Medal - State Kumite Open 2026', awardType: '🥈 Silver Medal', event: 'AP State Karate Championship', category: 'Cadet Kumite -55kg', date: 'Jan 2026', desc: 'Outstanding speed and reverse punch counter agility.' },
+                { id: 'ACH-003', studentId: 'ST-2026-001', studentName: 'Arun Kumar', title: 'Best Fighter Trophy 2026', awardType: '🏆 Championship Trophy', event: 'Annual Grandmaster Invitational Cup', category: 'Open Weight Division', date: 'May 2026', desc: 'Trophy presented by Grandmaster Shihan Brucelee Raj.' },
+                { id: 'ACH-004', studentId: 'ST-2026-002', studentName: 'Diya Kumar', title: 'Bronze Medal - District Kata Display', awardType: '🥉 Bronze Medal', event: 'Visakhapatnam District Martial Arts Meet', category: 'Sub-Junior Girls Kata', date: 'Apr 2026', desc: 'Commended for crisp Heian Shodan stance.' }
+            ],
+
+            events: [
+                { id: 'EVT-001', title: 'Winter Belt Grading Examination & Convocation 2026', type: '🥋 Belt Grading Exam', date: '15 September 2026', time: '09:00 AM – 01:00 PM', location: 'Central Dojo - Hall A, Ring Road, Vizag', coach: 'Grandmaster Shihan Brucelee Raj', eligibility: 'All Kyu Belts (Yellow to Brown)', desc: 'Mandatory technical kata evaluation, bunkai analysis, and physical stamina test. Clean white gi required.' },
+                { id: 'EVT-002', title: '1-Day Intensive Kumite & Sparring Masterclass', type: '🥋 Technical Kata Workshop', date: '28 August 2026', time: '06:00 AM – 11:00 AM', location: 'Central Dojo Combat Arena', coach: 'Renshi V. Surya (5th Dan)', eligibility: 'Green Belt & Above', desc: 'Advanced Olympic-style scoring tactics, footwork drills, and counter techniques.' },
+                { id: 'EVT-003', title: 'National Karate Championship 2026 (Goa)', type: '🏆 Karate Championship', date: '15-18 October 2026', time: 'Full Day Event', location: 'Dr. SPM Indoor Stadium, Goa', coach: 'Grandmaster Shihan Brucelee Raj', eligibility: 'Selected Academy Squad Only', desc: 'Official national tournament recognized by Karate India Organisation (KIO).' },
+                { id: 'EVT-004', title: 'Independence Day Martial Arts Display & Demonstration', type: '⛺ Intensive Training Camp', date: '15 August 2026', time: '07:30 AM – 10:30 AM', location: 'Dojo Grounds & Ring Road Complex', coach: 'Sensei Rajesh Kumar (3rd Dan)', eligibility: 'Open to All Students & Parents', desc: 'Public display of tile breaking, synchronized team kata, and self-defense demonstrations.' }
+            ],
+
             announcements: [
                 { id: 'ANN-001', title: 'Annual Belt Grading Examination (Winter 2026)', priority: 'HIGH', target: 'ALL', date: '25 Aug 2026', content: 'All trainees from Yellow to Brown belts must clear their monthly dues and submit examination forms before Sep 10.' },
                 { id: 'ANN-002', title: 'Uniform & Protective Equipment Standard', priority: 'MEDIUM', target: 'STUDENTS', date: '20 Aug 2026', content: 'All students participating in Kumite sparring must wear approved WKF gloves, shin guards, and mouth guards.' },
@@ -3653,6 +3773,8 @@
                 renderPaymentVerificationQueue();
                 renderCertificates();
                 renderAnnouncements();
+                renderAchievements();
+                renderCalendarEvents();
                 renderCoachBatches();
                 renderCoachAttendanceRoster();
                 renderCoachRequests();
@@ -3661,6 +3783,8 @@
                 renderStudentFees();
                 renderStudentCertificates();
                 renderStudentAnnouncements();
+                renderStudentAchievements();
+                renderStudentCalendarEvents();
                 updateBadgeCounts();
             } catch (e) {
                 console.error("Error rendering views:", e);
@@ -4261,7 +4385,7 @@
         // ---------------- ANNOUNCEMENT BROADCASTS ----------------
         function openBroadcastModal() {
             try {
-                const modal = document.getElementById('announcement-modal');
+                const modal = document.getElementById('broadcast-modal');
                 if (modal) modal.style.display = 'flex';
             } catch (e) {
                 console.error("Error opening broadcast modal:", e);
@@ -4270,7 +4394,7 @@
 
         function closeBroadcastModal() {
             try {
-                const modal = document.getElementById('announcement-modal');
+                const modal = document.getElementById('broadcast-modal');
                 if (modal) modal.style.display = 'none';
             } catch (e) {
                 console.error("Error closing broadcast modal:", e);
@@ -4279,10 +4403,10 @@
 
         function submitBroadcastAnnouncement() {
             try {
-                const titleEl = document.getElementById('broadcast-title');
-                const priorityEl = document.getElementById('broadcast-priority');
-                const targetEl = document.getElementById('broadcast-target');
-                const contentEl = document.getElementById('broadcast-content');
+                const titleEl = document.getElementById('ann-title') || document.getElementById('broadcast-title');
+                const priorityEl = document.getElementById('ann-priority') || document.getElementById('broadcast-priority');
+                const targetEl = document.getElementById('ann-target') || document.getElementById('broadcast-target');
+                const contentEl = document.getElementById('ann-body') || document.getElementById('broadcast-content');
 
                 const title = titleEl ? titleEl.value.trim() : '';
                 const priority = priorityEl ? priorityEl.value : 'NORMAL';
@@ -4304,6 +4428,8 @@
                 };
 
                 DB.announcements.unshift(newAnn);
+                if (titleEl) titleEl.value = '';
+                if (contentEl) contentEl.value = '';
                 closeBroadcastModal();
                 renderAllViews();
                 triggerToast(`📢 Notice "${title}" broadcasted to all trainees!`);
@@ -4312,16 +4438,35 @@
             }
         }
 
+        function deleteAnnouncement(id) {
+            try {
+                if (!confirm("Are you sure you want to remove this circular?")) return;
+                DB.announcements = DB.announcements.filter(a => a.id !== id);
+                renderAllViews();
+                triggerToast("🗑️ Announcement removed.");
+            } catch (e) {
+                console.error("Error deleting announcement:", e);
+            }
+        }
+
         function renderAnnouncements() {
             try {
                 const container = document.getElementById('admin-announcements-container');
                 if (!container) return;
 
+                if (!DB.announcements || DB.announcements.length === 0) {
+                    container.innerHTML = '<div class="sub-card-box"><p style="color:var(--text-slate);">No active notices. Click "+ Broadcast Notice" to publish one.</p></div>';
+                    return;
+                }
+
                 container.innerHTML = DB.announcements.map(a => `
                     <div class="sub-card-box" style="border-left:4px solid ${a.priority === 'HIGH' ? 'var(--status-error)' : (a.priority === 'MEDIUM' ? 'var(--status-warning)' : 'var(--royal-blue)')};">
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
                             <span class="status-chip ${a.priority === 'HIGH' ? 'error' : (a.priority === 'MEDIUM' ? 'warning' : 'success')}">${a.priority} PRIORITY • ${a.target}</span>
-                            <span style="font-size:11.5px; color:var(--text-slate);">${a.date}</span>
+                            <div style="display:flex; gap:8px; align-items:center;">
+                                <span style="font-size:11.5px; color:var(--text-slate);">${a.date}</span>
+                                <button class="btn-outline-neutral" style="padding:2px 6px; font-size:10.5px; color:#EF4444;" onclick="deleteAnnouncement('${a.id}')">🗑️</button>
+                            </div>
                         </div>
                         <h4 style="font-size:15px; font-weight:800; color:var(--text-navy);">${a.title}</h4>
                         <p style="font-size:12.5px; color:var(--text-slate); margin-top:4px;">${a.content}</p>
@@ -4337,6 +4482,11 @@
                 const container = document.getElementById('student-announcements-container');
                 if (!container) return;
 
+                if (!DB.announcements || DB.announcements.length === 0) {
+                    container.innerHTML = '<div class="sub-card-box"><p style="color:var(--text-slate);">No circulars posted at this time.</p></div>';
+                    return;
+                }
+
                 container.innerHTML = DB.announcements.map(a => `
                     <div class="sub-card-box" style="border-left:4px solid ${a.priority === 'HIGH' ? 'var(--status-error)' : 'var(--royal-blue)'};">
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
@@ -4349,6 +4499,317 @@
                 `).join('');
             } catch (e) {
                 console.error("Error in renderStudentAnnouncements:", e);
+            }
+        }
+
+        // ---------------- ACHIEVEMENTS & MEDAL TALLY MODULES ----------------
+        function openAddAchievementModal(prefilledStudentId) {
+            try {
+                const selectEl = document.getElementById('ach-student');
+                if (selectEl) {
+                    selectEl.innerHTML = DB.students.map(s => `
+                        <option value="${s.id}" ${s.id === (prefilledStudentId || DB.activeStudentId) ? 'selected' : ''}>
+                            ${s.name} (${s.id}) - ${s.belt}
+                        </option>
+                    `).join('');
+                }
+                const modal = document.getElementById('achievement-modal');
+                if (modal) modal.style.display = 'flex';
+            } catch (e) {
+                console.error("Error opening add achievement modal:", e);
+            }
+        }
+
+        function closeAddAchievementModal() {
+            try {
+                const modal = document.getElementById('achievement-modal');
+                if (modal) modal.style.display = 'none';
+            } catch (e) {
+                console.error("Error closing achievement modal:", e);
+            }
+        }
+
+        function submitAddAchievement() {
+            try {
+                const stuSelect = document.getElementById('ach-student');
+                const typeSelect = document.getElementById('ach-type');
+                const titleInput = document.getElementById('ach-title');
+                const eventInput = document.getElementById('ach-event');
+                const categoryInput = document.getElementById('ach-category');
+                const dateInput = document.getElementById('ach-date');
+                const descInput = document.getElementById('ach-desc');
+
+                const stuId = stuSelect ? stuSelect.value : DB.activeStudentId;
+                const stu = DB.students.find(s => s.id === stuId) || DB.students[0];
+                const title = titleInput ? titleInput.value.trim() : '';
+                const awardType = typeSelect ? typeSelect.value : '🥇 Gold Medal';
+                const eventName = eventInput ? eventInput.value.trim() : 'Karate Championship';
+                const category = categoryInput ? categoryInput.value.trim() : 'Individual Kata';
+                const date = dateInput ? dateInput.value.trim() : 'August 2026';
+                const desc = descInput ? descInput.value.trim() : 'Honored for exceptional technical accuracy.';
+
+                if (!title) {
+                    alert('Please enter an achievement title');
+                    return;
+                }
+
+                const newAch = {
+                    id: 'ACH-' + Math.floor(100 + Math.random() * 900),
+                    studentId: stu.id,
+                    studentName: stu.name,
+                    title: title,
+                    awardType: awardType,
+                    event: eventName,
+                    category: category,
+                    date: date,
+                    desc: desc
+                };
+
+                if (!DB.achievements) DB.achievements = [];
+                DB.achievements.unshift(newAch);
+
+                if (titleInput) titleInput.value = '';
+                if (descInput) descInput.value = '';
+
+                closeAddAchievementModal();
+                renderAllViews();
+                triggerToast(`🌟 Achievement registered for ${stu.name}!`);
+            } catch (e) {
+                console.error("Error submitting achievement:", e);
+            }
+        }
+
+        function deleteAchievement(id) {
+            try {
+                if (!confirm("Are you sure you want to delete this achievement record?")) return;
+                DB.achievements = (DB.achievements || []).filter(a => a.id !== id);
+                renderAllViews();
+                triggerToast("🗑️ Achievement record deleted.");
+            } catch (e) {
+                console.error("Error deleting achievement:", e);
+            }
+        }
+
+        function renderAchievements() {
+            try {
+                const container = document.getElementById('admin-achievements-container');
+                if (!container) return;
+
+                if (!DB.achievements || DB.achievements.length === 0) {
+                    container.innerHTML = '<div class="sub-card-box" style="grid-column: 1/-1;"><p style="color:var(--text-slate);">No student achievements recorded yet. Click "+ Add New Achievement" to add one.</p></div>';
+                    return;
+                }
+
+                container.innerHTML = DB.achievements.map(a => `
+                    <div class="sub-card-box" style="border-top: 4px solid var(--royal-blue); position:relative;">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px;">
+                            <span style="font-size:22px;">${a.awardType.split(' ')[0] || '🥇'}</span>
+                            <button class="btn-outline-neutral" style="padding:2px 6px; font-size:10.5px; color:#EF4444;" onclick="deleteAchievement('${a.id}')">🗑️</button>
+                        </div>
+                        <h4 style="font-size:15px; font-weight:800; color:var(--text-navy); margin-bottom:4px;">${a.studentName}</h4>
+                        <div style="font-size:12.5px; font-weight:700; color:var(--royal-blue); margin-bottom:2px;">${a.title}</div>
+                        <div style="font-size:11.5px; color:#64748B; margin-bottom:6px;">🏆 ${a.event} • <em>${a.category}</em> (${a.date})</div>
+                        <p style="font-size:12px; color:var(--text-slate);">${a.desc}</p>
+                    </div>
+                `).join('');
+            } catch (e) {
+                console.error("Error in renderAchievements:", e);
+            }
+        }
+
+        function renderStudentAchievements() {
+            try {
+                const container = document.getElementById('student-achievements-container');
+                if (!container) return;
+
+                const stu = DB.students.find(s => s.id === DB.activeStudentId) || DB.students[0];
+                const list = (DB.achievements || []).filter(a => a.studentId === stu.id || a.studentName === stu.name);
+
+                if (list.length === 0) {
+                    container.innerHTML = `
+                        <div class="sub-card-box" style="grid-column: 1/-1;">
+                            <p style="color:var(--text-slate);">No achievements or medals recorded yet for ${stu.name}.</p>
+                            <button class="btn-fill-primary" style="margin-top:8px; font-size:12px; padding:6px 12px;" onclick="openAddAchievementModal('${stu.id}')">+ Submit Your Tournament Medal</button>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = list.map(a => `
+                    <div class="sub-card-box" style="border-top:4px solid #F59E0B; background: linear-gradient(180deg, #FFFBEB 0%, #FFFFFF 100%);">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                            <span style="font-size:24px;">${a.awardType.split(' ')[0] || '🏆'}</span>
+                            <span class="status-chip success">${a.awardType}</span>
+                        </div>
+                        <h4 style="font-size:15px; font-weight:800; color:#78350F; margin-bottom:4px;">${a.title}</h4>
+                        <div style="font-size:12px; font-weight:700; color:var(--royal-blue);">${a.event}</div>
+                        <div style="font-size:11.5px; color:#64748B; margin-top:2px;">Division: ${a.category} • ${a.date}</div>
+                        <p style="font-size:12px; color:var(--text-slate); margin-top:8px;">${a.desc}</p>
+                    </div>
+                `).join('');
+            } catch (e) {
+                console.error("Error in renderStudentAchievements:", e);
+            }
+        }
+
+        // ---------------- ACADEMY CALENDAR & EVENT SCHEDULE MODULES ----------------
+        function openAddEventModal() {
+            try {
+                const modal = document.getElementById('event-modal');
+                if (modal) modal.style.display = 'flex';
+            } catch (e) {
+                console.error("Error opening event modal:", e);
+            }
+        }
+
+        function closeAddEventModal() {
+            try {
+                const modal = document.getElementById('event-modal');
+                if (modal) modal.style.display = 'none';
+            } catch (e) {
+                console.error("Error closing event modal:", e);
+            }
+        }
+
+        function submitAddEvent() {
+            try {
+                const titleInput = document.getElementById('cal-title');
+                const typeSelect = document.getElementById('cal-type');
+                const dateInput = document.getElementById('cal-date');
+                const timeInput = document.getElementById('cal-time');
+                const locInput = document.getElementById('cal-location');
+                const coachInput = document.getElementById('cal-coach');
+                const eligInput = document.getElementById('cal-eligibility');
+                const descInput = document.getElementById('cal-desc');
+
+                const title = titleInput ? titleInput.value.trim() : '';
+                const type = typeSelect ? typeSelect.value : '🥋 Belt Grading Exam';
+                const date = dateInput ? dateInput.value.trim() : '15 September 2026';
+                const time = timeInput ? timeInput.value.trim() : '09:00 AM – 01:00 PM';
+                const location = locInput ? locInput.value.trim() : 'Central Dojo - Hall A';
+                const coach = coachInput ? coachInput.value.trim() : 'Grandmaster Shihan Brucelee Raj';
+                const eligibility = eligInput ? eligInput.value.trim() : 'All Students';
+                const desc = descInput ? descInput.value.trim() : 'Official academy schedule event.';
+
+                if (!title) {
+                    alert('Please enter an event title');
+                    return;
+                }
+
+                const newEvt = {
+                    id: 'EVT-' + Math.floor(100 + Math.random() * 900),
+                    title: title,
+                    type: type,
+                    date: date,
+                    time: time,
+                    location: location,
+                    coach: coach,
+                    eligibility: eligibility,
+                    desc: desc
+                };
+
+                if (!DB.events) DB.events = [];
+                DB.events.unshift(newEvt);
+
+                if (titleInput) titleInput.value = '';
+                if (descInput) descInput.value = '';
+
+                closeAddEventModal();
+                renderAllViews();
+                triggerToast(`📅 Event "${title}" added to academy calendar!`);
+            } catch (e) {
+                console.error("Error adding calendar event:", e);
+            }
+        }
+
+        function deleteEvent(id) {
+            try {
+                if (!confirm("Are you sure you want to remove this calendar event?")) return;
+                DB.events = (DB.events || []).filter(e => e.id !== id);
+                renderAllViews();
+                triggerToast("🗑️ Event removed from calendar.");
+            } catch (e) {
+                console.error("Error deleting event:", e);
+            }
+        }
+
+        function registerForEvent(title) {
+            triggerToast(`✓ Registered successfully for "${title}"! Check your email for guidelines.`);
+        }
+
+        function renderCalendarEvents() {
+            try {
+                const container = document.getElementById('admin-calendar-container');
+                if (!container) return;
+
+                if (!DB.events || DB.events.length === 0) {
+                    container.innerHTML = '<div class="sub-card-box"><p style="color:var(--text-slate);">No events scheduled yet. Click "+ Add Calendar Event" to schedule an event.</p></div>';
+                    return;
+                }
+
+                container.innerHTML = DB.events.map(ev => `
+                    <div class="sub-card-box" style="border-left: 5px solid var(--royal-blue);">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px;">
+                            <div>
+                                <span class="status-chip success" style="margin-bottom:4px; display:inline-block;">${ev.type}</span>
+                                <h4 style="font-size:16px; font-weight:800; color:var(--text-navy);">${ev.title}</h4>
+                            </div>
+                            <div style="display:flex; gap:8px; align-items:center;">
+                                <span style="background:#EFF6FF; color:var(--royal-blue); font-weight:800; font-size:12px; padding:4px 10px; border-radius:6px; border:1px solid #BFDBFE;">
+                                    🗓️ ${ev.date}
+                                </span>
+                                <button class="btn-outline-neutral" style="padding:2px 6px; font-size:10.5px; color:#EF4444;" onclick="deleteEvent('${ev.id}')">🗑️</button>
+                            </div>
+                        </div>
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:8px; margin-top:8px; font-size:12px; color:var(--text-slate);">
+                            <div>⏰ <strong>Time:</strong> ${ev.time}</div>
+                            <div>📍 <strong>Venue:</strong> ${ev.location}</div>
+                            <div>🥋 <strong>In-Charge:</strong> ${ev.coach}</div>
+                            <div>👥 <strong>Eligibility:</strong> ${ev.eligibility}</div>
+                        </div>
+                        <p style="font-size:12.5px; color:var(--text-slate); margin-top:8px; border-top:1px dashed #E2E8F0; padding-top:6px;">${ev.desc}</p>
+                    </div>
+                `).join('');
+            } catch (e) {
+                console.error("Error in renderCalendarEvents:", e);
+            }
+        }
+
+        function renderStudentCalendarEvents() {
+            try {
+                const container = document.getElementById('student-calendar-container');
+                if (!container) return;
+
+                if (!DB.events || DB.events.length === 0) {
+                    container.innerHTML = '<div class="sub-card-box"><p style="color:var(--text-slate);">No events scheduled at this time.</p></div>';
+                    return;
+                }
+
+                container.innerHTML = DB.events.map(ev => `
+                    <div class="sub-card-box" style="border-left: 5px solid var(--crimson-primary); background: linear-gradient(180deg, #FEF2F2 0%, #FFFFFF 100%);">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px;">
+                            <div>
+                                <span class="status-chip error" style="margin-bottom:4px; display:inline-block;">${ev.type}</span>
+                                <h4 style="font-size:15px; font-weight:800; color:var(--text-navy);">${ev.title}</h4>
+                            </div>
+                            <span style="background:#FFF; color:var(--crimson-primary); font-weight:800; font-size:12px; padding:4px 10px; border-radius:6px; border:1px solid #FECACA;">
+                                🗓️ ${ev.date}
+                            </span>
+                        </div>
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:6px; margin-top:8px; font-size:12px; color:var(--text-slate);">
+                            <div>⏰ <strong>Time:</strong> ${ev.time}</div>
+                            <div>📍 <strong>Venue:</strong> ${ev.location}</div>
+                            <div>🥋 <strong>Sensei:</strong> ${ev.coach}</div>
+                            <div>👥 <strong>For:</strong> ${ev.eligibility}</div>
+                        </div>
+                        <p style="font-size:12px; color:var(--text-slate); margin-top:8px;">${ev.desc}</p>
+                        <div style="margin-top:10px; display:flex; justify-content:flex-end;">
+                            <button class="btn-fill-primary" style="padding:6px 12px; font-size:11.5px;" onclick="registerForEvent('${ev.title.replace(/'/g, "\\'")}')">✓ Register for Event</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                console.error("Error in renderStudentCalendarEvents:", e);
             }
         }
 
@@ -5194,6 +5655,16 @@
         window.openBroadcastModal = openBroadcastModal;
         window.closeBroadcastModal = closeBroadcastModal;
         window.submitBroadcastAnnouncement = submitBroadcastAnnouncement;
+        window.deleteAnnouncement = deleteAnnouncement;
+        window.openAddAchievementModal = openAddAchievementModal;
+        window.closeAddAchievementModal = closeAddAchievementModal;
+        window.submitAddAchievement = submitAddAchievement;
+        window.deleteAchievement = deleteAchievement;
+        window.openAddEventModal = openAddEventModal;
+        window.closeAddEventModal = closeAddEventModal;
+        window.submitAddEvent = submitAddEvent;
+        window.deleteEvent = deleteEvent;
+        window.registerForEvent = registerForEvent;
         window.saveCoachAttendance = saveCoachAttendance;
         window.approveStudentRequest = approveStudentRequest;
         window.rejectStudentRequest = rejectStudentRequest;
