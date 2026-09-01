@@ -958,6 +958,37 @@
                     </div>
                 </div>
 
+                <!-- Master Admin Setup & Operations Guide -->
+                <div class="m3-surface" style="background: linear-gradient(135deg, #F8FAFC 0%, #EFF6FF 100%); border-left: 5px solid var(--crimson-primary); margin-bottom: 16px;">
+                    <div class="surface-header-row" style="margin-bottom:8px;">
+                        <span class="surface-title" style="color:var(--crimson-primary);">🏛️ MASTER ADMIN SETUP & MANAGEMENT GUIDE</span>
+                        <span class="status-chip success">ADMINISTRATOR CONTROL</span>
+                    </div>
+                    <p style="font-size:13px; color:var(--text-slate); margin-bottom:12px;">Quick roadmap for setting up newly registered trainees, managing dossiers, and approving financials:</p>
+                    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:12px;">
+                        <div style="background:white; border:1px solid #E2E8F0; padding:12px; border-radius:8px;">
+                            <div style="font-size:12px; font-weight:800; color:var(--crimson-primary);">1. EDIT TRAINEE DOSSIER</div>
+                            <p style="font-size:12px; color:var(--text-slate); margin-top:4px;">Click <em>"✏️ Edit All Columns"</em> in the Student Matrix to edit full names, DOB, blood group, belts, and admission flags.</p>
+                            <button class="btn-outline-neutral" style="margin-top:6px; font-size:11px; padding:4px 8px;" onclick="showTab('admin-students')">Manage Students →</button>
+                        </div>
+                        <div style="background:white; border:1px solid #E2E8F0; padding:12px; border-radius:8px;">
+                            <div style="font-size:12px; font-weight:800; color:var(--crimson-primary);">2. 12-MONTH FEE MATRIX</div>
+                            <p style="font-size:12px; color:var(--text-slate); margin-top:4px;">Select any month (Jan–Dec) to view and toggle fee clearance, or verify submitted UTR transaction codes.</p>
+                            <button class="btn-outline-neutral" style="margin-top:6px; font-size:11px; padding:4px 8px;" onclick="showTab('admin-dashboard')">Fee Ledger →</button>
+                        </div>
+                        <div style="background:white; border:1px solid #E2E8F0; padding:12px; border-radius:8px;">
+                            <div style="font-size:12px; font-weight:800; color:var(--crimson-primary);">3. ISSUE BELT DIPLOMAS</div>
+                            <p style="font-size:12px; color:var(--text-slate); margin-top:4px;">Generate authentic belt rank diplomas and printable verification certificates for students.</p>
+                            <button class="btn-outline-neutral" style="margin-top:6px; font-size:11px; padding:4px 8px;" onclick="showTab('admin-certificates')">Issue Certificate →</button>
+                        </div>
+                        <div style="background:white; border:1px solid #E2E8F0; padding:12px; border-radius:8px;">
+                            <div style="font-size:12px; font-weight:800; color:var(--crimson-primary);">4. BROADCAST CIRCULARS</div>
+                            <p style="font-size:12px; color:var(--text-slate); margin-top:4px;">Send urgent academy announcements and tournament trial dates to all coaches and student portals.</p>
+                            <button class="btn-outline-neutral" style="margin-top:6px; font-size:11px; padding:4px 8px;" onclick="showTab('admin-announcements')">Broadcast Notice →</button>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- 12-Month Selector Ribbon -->
                 <div class="m3-surface">
                     <div class="surface-header-row">
@@ -1409,10 +1440,41 @@
                     </div>
                 </div>
 
+                <!-- COACH ONBOARDING & SETUP INSTRUCTIONS -->
+                <div class="m3-surface" style="background: linear-gradient(135deg, #EFF6FF 0%, #FFFFFF 100%); border-left: 5px solid var(--royal-blue); margin-bottom: 16px;">
+                    <div class="surface-header-row" style="margin-bottom:8px;">
+                        <span class="surface-title" style="color:var(--royal-blue);">🥋 INSTRUCTOR / COACH WORKFLOW GUIDE</span>
+                        <span class="status-chip success">OPERATIONS READY</span>
+                    </div>
+                    <p style="font-size:13px; color:var(--text-slate); margin-bottom:12px;">Follow these steps to manage daily dojo sessions, student grading, and attendance:</p>
+                    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:12px;">
+                        <div style="background:white; border:1px solid #BFDBFE; padding:12px; border-radius:8px;">
+                            <div style="font-size:12px; font-weight:800; color:var(--royal-blue);">1. BATCH ROSTERS</div>
+                            <p style="font-size:12px; color:var(--text-slate); margin-top:4px;">Check active trainee headcounts in your assigned Morning and Evening classes.</p>
+                            <button class="btn-outline-neutral" style="margin-top:6px; font-size:11px; padding:4px 8px;" onclick="showTab('coach-batches')">View Batches →</button>
+                        </div>
+                        <div style="background:white; border:1px solid #BFDBFE; padding:12px; border-radius:8px;">
+                            <div style="font-size:12px; font-weight:800; color:var(--royal-blue);">2. TAKE ATTENDANCE</div>
+                            <p style="font-size:12px; color:var(--text-slate); margin-top:4px;">Mark Present/Late/Absent with sparring and Kata performance remarks.</p>
+                            <button class="btn-outline-neutral" style="margin-top:6px; font-size:11px; padding:4px 8px;" onclick="showTab('coach-attendance')">Take Attendance →</button>
+                        </div>
+                        <div style="background:white; border:1px solid #BFDBFE; padding:12px; border-radius:8px;">
+                            <div style="font-size:12px; font-weight:800; color:var(--royal-blue);">3. STUDENT REQUESTS</div>
+                            <p style="font-size:12px; color:var(--text-slate); margin-top:4px;">Review and approve student belt promotions or batch change requests.</p>
+                            <button class="btn-outline-neutral" style="margin-top:6px; font-size:11px; padding:4px 8px;" onclick="showTab('coach-requests')">Review Requests →</button>
+                        </div>
+                        <div style="background:white; border:1px solid #BFDBFE; padding:12px; border-radius:8px;">
+                            <div style="font-size:12px; font-weight:800; color:var(--royal-blue);">4. DIRECT CHAT</div>
+                            <p style="font-size:12px; color:var(--text-slate); margin-top:4px;">Send technical updates directly to Grandmaster Shihan Brucelee Raj.</p>
+                            <button class="btn-outline-neutral" style="margin-top:6px; font-size:11px; padding:4px 8px;" onclick="showTab('coach-chat')">Open Chat →</button>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="kpi-row">
-                    <div class="kpi-card"><span class="kpi-lbl">ASSIGNED BATCHES</span><span class="kpi-val">2</span><span class="kpi-sub">Morning & Evening</span></div>
+                    <div class="kpi-card"><span class="kpi-lbl">ASSIGNED BATCHES</span><span class="kpi-val">4</span><span class="kpi-sub">Morning & Evening</span></div>
                     <div class="kpi-card success"><span class="kpi-lbl">TODAY'S ATTENDANCE</span><span class="kpi-val">100%</span><span class="kpi-sub">All present</span></div>
-                    <div class="kpi-card"><span class="kpi-lbl">ACTIVE TRAINEES</span><span class="kpi-val">8</span><span class="kpi-sub">Under Guidance</span></div>
+                    <div class="kpi-card"><span class="kpi-lbl">ACTIVE TRAINEES</span><span class="kpi-val">12</span><span class="kpi-sub">Under Guidance</span></div>
                 </div>
             </div>
 
@@ -1551,13 +1613,44 @@
                 <div class="guidance-banner">
                     <div class="guidance-icon-box">🥋</div>
                     <div class="guidance-text">
-                        <h4>WELCOME BACK, ARUN KUMAR</h4>
-                        <p>Enrolled in Batch 3 (Evening 6-8 PM) • Brown Belt (3rd Kyu) • Next Goal: Black Belt 1st Dan (Shodan)</p>
+                        <h4 id="dash-welcome-name">WELCOME TO BROMA ACADEMY</h4>
+                        <p id="dash-welcome-sub">Complete your student profile, enroll in batches, clear monthly fees, and track your belt progress.</p>
+                    </div>
+                </div>
+
+                <!-- NEW ACCOUNT PROFILE SETUP INSTRUCTIONS BANNER -->
+                <div class="m3-surface" style="background: linear-gradient(135deg, #FFFBEB 0%, #FFFFFF 100%); border-left: 5px solid #F59E0B; margin-bottom: 16px;">
+                    <div class="surface-header-row" style="margin-bottom:8px;">
+                        <span class="surface-title" style="color:#B45309;">📋 NEW ACCOUNT PROFILE SETUP INSTRUCTIONS (STUDENT & PARENT PORTAL)</span>
+                        <span class="status-chip warning">ACTION REQUIRED</span>
+                    </div>
+                    <p style="font-size:13px; color:var(--text-slate); margin-bottom:12px;">If your overview or profile details appear blank after creating an account, follow these 4 essential steps:</p>
+                    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:12px;">
+                        <div style="background:white; border:1px solid #FDE68A; padding:12px; border-radius:8px;">
+                            <div style="font-size:12px; font-weight:800; color:#B45309;">STEP 1: PERSONAL & CONTACTS</div>
+                            <p style="font-size:12px; color:var(--text-slate); margin-top:4px;">Go to <strong>Student Profile</strong> and click <em>"✏️ Edit Personal Details"</em> to fill in phone, address, and emergency contact.</p>
+                            <button class="btn-outline-neutral" style="margin-top:6px; font-size:11px; padding:4px 8px;" onclick="showTab('student-profile'); openStudentEditSelfModal();">Fill Contacts →</button>
+                        </div>
+                        <div style="background:white; border:1px solid #FDE68A; padding:12px; border-radius:8px;">
+                            <div style="font-size:12px; font-weight:800; color:#B45309;">STEP 2: BATCH ENROLLMENT</div>
+                            <p style="font-size:12px; color:var(--text-slate); margin-top:4px;">Submit a <em>"Batch Transfer Request"</em> or contact Sensei to assign you to Morning (6-8 AM) or Evening classes.</p>
+                            <button class="btn-outline-neutral" style="margin-top:6px; font-size:11px; padding:4px 8px;" onclick="showTab('student-profile'); openStudentRequestModal();">Request Batch →</button>
+                        </div>
+                        <div style="background:white; border:1px solid #FDE68A; padding:12px; border-radius:8px;">
+                            <div style="font-size:12px; font-weight:800; color:#B45309;">STEP 3: BELT VERIFICATION</div>
+                            <p style="font-size:12px; color:var(--text-slate); margin-top:4px;">If transferring rank from another dojo, request a <em>"Belt Update"</em> with your previous certificate ID.</p>
+                            <button class="btn-outline-neutral" style="margin-top:6px; font-size:11px; padding:4px 8px;" onclick="showTab('student-profile'); openStudentRequestModal();">Submit Belt →</button>
+                        </div>
+                        <div style="background:white; border:1px solid #FDE68A; padding:12px; border-radius:8px;">
+                            <div style="font-size:12px; font-weight:800; color:#B45309;">STEP 4: SUBMIT ADMISSION FEE</div>
+                            <p style="font-size:12px; color:var(--text-slate); margin-top:4px;">Pay tuition via UPI QR and enter your 12-digit UTR transaction reference for instant admin verification.</p>
+                            <button class="btn-outline-neutral" style="margin-top:6px; font-size:11px; padding:4px 8px;" onclick="showTab('student-fees')">Submit UTR →</button>
+                        </div>
                     </div>
                 </div>
 
                 <div class="kpi-row">
-                    <div class="kpi-card"><span class="kpi-lbl">CURRENT BELT</span><span class="kpi-val" style="color:#78350F;">Brown Belt</span><span class="kpi-sub">3rd Kyu Senior</span></div>
+                    <div class="kpi-card"><span class="kpi-lbl">CURRENT BELT</span><span class="kpi-val" id="dash-kpi-belt" style="color:#78350F;">Brown Belt</span><span class="kpi-sub" id="dash-kpi-kyu">3rd Kyu Senior</span></div>
                     <div class="kpi-card success"><span class="kpi-lbl">ATTENDANCE</span><span class="kpi-val">96.5%</span><span class="kpi-sub">Eligible for Dan Exam</span></div>
                     <div class="kpi-card"><span class="kpi-lbl">AUG 2026 FEE STATUS</span><span class="kpi-val" id="student-dash-fee-status" style="color:var(--status-success);">PAID</span><span class="kpi-sub">Receipt Generated</span></div>
                 </div>
@@ -1566,6 +1659,7 @@
                     <div class="surface-header-row"><span class="surface-title">⚡ QUICK ACCESS</span></div>
                     <div style="display:flex; gap:10px; flex-wrap:wrap;">
                         <button class="btn-fill-primary" onclick="showTab('student-fees')">💰 Pay Fees / View Receipts</button>
+                        <button class="btn-outline-neutral" onclick="showTab('student-profile')">👤 View Full Profile Dossier</button>
                         <button class="btn-outline-neutral" onclick="showTab('student-karate')">🥋 View Karate Syllabus</button>
                         <button class="btn-outline-neutral" onclick="showTab('student-chat')">💬 Message Sensei</button>
                     </div>
@@ -3758,6 +3852,16 @@
             try {
                 const stu = DB.students.find(s => s.id === DB.activeStudentId) || DB.students[0];
                 if (!stu) return;
+
+                const welcomeName = document.getElementById('dash-welcome-name');
+                const welcomeSub = document.getElementById('dash-welcome-sub');
+                const kpiBelt = document.getElementById('dash-kpi-belt');
+                const kpiKyu = document.getElementById('dash-kpi-kyu');
+
+                if (welcomeName) welcomeName.innerText = `WELCOME BACK, ${stu.name.toUpperCase()}`;
+                if (welcomeSub) welcomeSub.innerText = `Enrolled in ${stu.batch || 'Batch 1 (Morning 6-8 AM)'} • ${stu.belt} • Affiliation: Shito-Ryu Karate-Do`;
+                if (kpiBelt) kpiBelt.innerText = stu.belt.split(' ')[0] + ' Belt';
+                if (kpiKyu) kpiKyu.innerText = stu.belt;
 
                 const feeStatusEl = document.getElementById('student-dash-fee-status');
                 if (feeStatusEl) {
